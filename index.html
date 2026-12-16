@@ -1,0 +1,3235 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LINGUISTICK — Kamus Interaktif Ilmu Linguistik</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & CLEAN SYSTEM RESET
+       ========================================================================== */
+    :root {
+      --bg-page: #FAFAFA;
+      --bg-card: #FFFFFF;
+      --ink: #111111;
+      --ink-sub: #4A4A4A;
+      --yellow: #FFD60A;
+      --yellow-hover: #FFC300;
+      --yellow-tint: #FFF7CC;
+      --border: 2.5px solid #111111;
+      --shadow-xs: 2px 2px 0px #111111;
+      --shadow-sm: 4px 4px 0px #111111;
+      --shadow-md: 6px 6px 0px #111111;
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 20px;
+      --radius-pill: 999px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      background-image: radial-gradient(rgba(17, 17, 17, 0.14) 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: var(--ink);
+      line-height: 1.55;
+      overflow-x: hidden;
+      padding: 16px 0 48px;
+    }
+
+    button, input {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    /* Single-Column Centered Container (Anti-Berantakan di Semua Lebar Layar) */
+    .app-shell {
+      width: 100%;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* ==========================================================================
+       2. TACTILE 3D BUTTONS
+       ========================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      background-color: var(--yellow);
+      border: var(--border);
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+    }
+
+    .btn:hover {
+      background-color: var(--yellow-hover);
+      transform: translate(-1px, -1px);
+      box-shadow: 5px 5px 0px var(--ink);
+    }
+
+    .btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .btn--white {
+      background-color: var(--bg-card);
+    }
+
+    .btn--white:hover {
+      background-color: var(--yellow-tint);
+    }
+
+    .btn--sm {
+      padding: 7px 12px;
+      font-size: 0.82rem;
+    }
+
+    /* ==========================================================================
+       3. HEADER CARD WITH INTEGRATED MASCOT "LINGGU"
+       ========================================================================== */
+    .header-card {
+      background: var(--bg-card);
+      border: 3px solid var(--ink);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-block {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .brand-pill {
+      display: inline-block;
+      background: var(--yellow);
+      border: 2px solid var(--ink);
+      border-radius: var(--radius-pill);
+      padding: 3px 10px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+    }
+
+    .brand-title {
+      font-size: clamp(1.75rem, 4.5vw, 2.5rem);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      margin-bottom: 4px;
+    }
+
+    .brand-title mark {
+      background: var(--yellow);
+      color: var(--ink);
+      padding: 0 8px;
+      border: 2.5px solid var(--ink);
+      border-radius: 10px;
+      box-shadow: 3px 3px 0px var(--ink);
+      display: inline-block;
+    }
+
+    .brand-subtitle {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--ink-sub);
+    }
+
+    /* Integrated Mascot Box */
+    .mascot-widget {
+      flex-shrink: 0;
+      width: 112px;
+      background: var(--yellow-tint);
+      border: var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      padding: 8px 6px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .mascot-widget:hover {
+      transform: translateY(-2px);
+    }
+
+    .mascot-widget:active {
+      transform: translate(2px, 2px);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .mascot-tag {
+      font-size: 0.68rem;
+      font-weight: 900;
+      background: var(--ink);
+      color: var(--yellow);
+      padding: 1px 8px;
+      border-radius: var(--radius-pill);
+      margin-top: 2px;
+    }
+
+    /* Speech Bubble Bar inside Header */
+    .linggu-speech-bar {
+      background: var(--yellow-tint);
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .linggu-speech-text {
+      flex: 1;
+    }
+
+    /* Linggu SVG Animations */
+    @keyframes lingguBreathe {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-2.5px); }
+    }
+
+    @keyframes lingguWave {
+      0%, 100% { transform: rotate(0deg); }
+      30% { transform: rotate(-20deg); }
+      60% { transform: rotate(10deg); }
+    }
+
+    @keyframes lingguBlink {
+      0%, 93%, 100% { transform: scaleY(1); }
+      96% { transform: scaleY(0.1); }
+    }
+
+    @keyframes lingguJump {
+      0% { transform: translateY(0); }
+      35% { transform: translateY(-13px); }
+      65% { transform: translateY(0); }
+      82% { transform: translateY(-5px); }
+      100% { transform: translateY(0); }
+    }
+
+    @keyframes lingguNod {
+      0%, 100% { transform: rotate(0deg); }
+      35% { transform: rotate(10deg); }
+      70% { transform: rotate(-5deg); }
+    }
+
+    .linggu-body {
+      animation: lingguBreathe 2.6s ease-in-out infinite;
+    }
+
+    .linggu-arm-wave {
+      transform-origin: 70px 76px;
+      animation: lingguWave 2.4s ease-in-out infinite;
+    }
+
+    .linggu-eyes {
+      transform-origin: 70px 43px;
+      animation: lingguBlink 4s infinite;
+    }
+
+    .is-jumping .linggu-body {
+      animation: lingguJump 0.5s ease;
+    }
+
+    .is-nodding .linggu-head {
+      transform-origin: 70px 62px;
+      animation: lingguNod 0.45s ease;
+    }
+
+    /* ==========================================================================
+       4. WORD OF THE DAY (KATA HARI INI - COMPACT YELLOW CARD)
+       ========================================================================== */
+    .wotd-card {
+      background: var(--yellow);
+      border: 3px solid var(--ink);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .wotd-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .wotd-badge {
+      background: var(--ink);
+      color: var(--yellow);
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+    }
+
+    .wotd-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .wotd-term {
+      font-size: 1.45rem;
+      font-weight: 900;
+      line-height: 1.15;
+    }
+
+    .tag-mono {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: var(--bg-card);
+      border: 2px solid var(--ink);
+      padding: 1px 8px;
+      border-radius: 6px;
+    }
+
+    .tag-branch {
+      font-size: 0.75rem;
+      font-weight: 800;
+      background: var(--bg-card);
+      border: 2px solid var(--ink);
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+    }
+
+    .wotd-def {
+      font-size: 0.94rem;
+      font-weight: 600;
+    }
+
+    .wotd-footer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    /* ==========================================================================
+       5. SEARCH & FILTER CONTROLS (COMPACT & CLEAN)
+       ========================================================================== */
+    .controls-card {
+      background: var(--bg-card);
+      border: 3px solid var(--ink);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .search-bar-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .search-box {
+      flex: 1 1 260px;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 13px;
+      width: 18px;
+      height: 18px;
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 11px 38px 11px 40px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      background: var(--bg-page);
+      border: var(--border);
+      border-radius: var(--radius-sm);
+      box-shadow: 3px 3px 0px var(--ink);
+      outline: none;
+      transition: background-color 0.15s ease;
+    }
+
+    .search-input:focus {
+      background: var(--bg-card);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 9px;
+      width: 24px;
+      height: 24px;
+      background: var(--yellow);
+      border: 2px solid var(--ink);
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .search-clear.show {
+      display: inline-flex;
+    }
+
+    .count-badge {
+      background: var(--ink);
+      color: var(--yellow);
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: var(--border);
+      white-space: nowrap;
+    }
+
+    .filter-block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .filter-title {
+      font-size: 0.74rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-sub);
+    }
+
+    /* Category Pills */
+    .category-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .pill {
+      background: var(--bg-card);
+      border: 2px solid var(--ink);
+      border-radius: var(--radius-pill);
+      padding: 5px 12px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      box-shadow: var(--shadow-xs);
+      cursor: pointer;
+      transition: transform 0.1s ease, background-color 0.12s ease;
+    }
+
+    .pill:hover:not(:disabled) {
+      background: var(--yellow-tint);
+    }
+
+    .pill:active:not(:disabled) {
+      transform: translate(1.5px, 1.5px);
+      box-shadow: none;
+    }
+
+    .pill.active {
+      background: var(--yellow);
+    }
+
+    .pill:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* Compact Horizontal Scrolling Strip for A-Z */
+    .alpha-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 2px 2px 6px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--ink) var(--bg-page);
+    }
+
+    .alpha-strip::-webkit-scrollbar {
+      height: 6px;
+    }
+
+    .alpha-strip::-webkit-scrollbar-track {
+      background: var(--bg-page);
+      border-radius: 99px;
+    }
+
+    .alpha-strip::-webkit-scrollbar-thumb {
+      background: var(--ink);
+      border-radius: 99px;
+    }
+
+    .alpha-btn {
+      flex: 0 0 auto;
+      min-width: 32px;
+      padding: 5px 9px;
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    /* ==========================================================================
+       6. 3D INTERACTIVE TERMS GRID (1 COL MOBILE, 2 COL >= 640PX)
+       ========================================================================== */
+    .terms-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      perspective: 1000px;
+    }
+
+    @media (min-width: 640px) {
+      .terms-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .term-card {
+      background: var(--bg-card);
+      border: 2.5px solid var(--ink);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      transform-style: preserve-3d;
+      transition: transform 0.16s ease-out, box-shadow 0.16s ease-out, background-color 0.16s ease;
+      will-change: transform;
+    }
+
+    .term-card:hover {
+      background-color: #FFFEF5;
+      box-shadow: var(--shadow-md);
+    }
+
+    .term-card:active {
+      transform: translate(2px, 2px) !important;
+      box-shadow: var(--shadow-xs) !important;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-branch {
+      background: var(--yellow);
+      border: 2px solid var(--ink);
+      border-radius: var(--radius-pill);
+      padding: 2px 10px;
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+
+    .card-num {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--ink-sub);
+    }
+
+    .card-title {
+      font-size: 1.22rem;
+      font-weight: 900;
+      line-height: 1.25;
+      margin-top: 6px;
+    }
+
+    .card-phonetic {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink-sub);
+      margin-top: 2px;
+    }
+
+    .card-excerpt {
+      font-size: 0.9rem;
+      color: var(--ink);
+      margin-top: 8px;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 10px;
+      border-top: 2px dashed rgba(17, 17, 17, 0.18);
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .card-arrow {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--yellow);
+      border: 2px solid var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+    }
+
+    mark.hl {
+      background: var(--yellow);
+      color: var(--ink);
+      padding: 0 3px;
+      border-radius: 4px;
+      font-weight: 800;
+    }
+
+    .empty-box {
+      grid-column: 1 / -1;
+      background: var(--bg-card);
+      border: 3px solid var(--ink);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 36px 20px;
+      text-align: center;
+    }
+
+    .empty-box h3 {
+      font-size: 1.25rem;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+
+    .empty-box p {
+      font-size: 0.92rem;
+      color: var(--ink-sub);
+      margin-bottom: 16px;
+    }
+
+    /* ==========================================================================
+       7. CENTERED 3D DETAIL MODAL
+       ========================================================================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 17, 17, 0.65);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    @keyframes modalEntrance {
+      from {
+        opacity: 0;
+        transform: perspective(800px) rotateX(8deg) scale(0.94);
+      }
+      to {
+        opacity: 1;
+        transform: perspective(800px) rotateX(0deg) scale(1);
+      }
+    }
+
+    .modal-box {
+      background: var(--bg-card);
+      border: 3px solid var(--ink);
+      border-radius: var(--radius-lg);
+      box-shadow: 8px 8px 0px var(--ink);
+      width: 100%;
+      max-width: 560px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 22px;
+      animation: modalEntrance 0.2s ease-out;
+    }
+
+    .modal-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-close {
+      width: 36px;
+      height: 36px;
+      background: var(--bg-card);
+      border: 2.5px solid var(--ink);
+      border-radius: 10px;
+      box-shadow: var(--shadow-xs);
+      font-size: 1.05rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .modal-close:hover {
+      background: var(--yellow);
+    }
+
+    .modal-hero-strip {
+      background: var(--yellow-tint);
+      border: 2.5px solid var(--ink);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .modal-linggu-badge {
+      width: 60px;
+      height: 60px;
+      flex-shrink: 0;
+      background: var(--yellow);
+      border: 2.5px solid var(--ink);
+      border-radius: 14px;
+      box-shadow: 3px 3px 0px var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-term-name {
+      font-size: clamp(1.4rem, 4vw, 1.9rem);
+      font-weight: 900;
+      line-height: 1.15;
+    }
+
+    .modal-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .modal-label {
+      font-size: 0.74rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-sub);
+      margin-bottom: 4px;
+    }
+
+    .modal-def {
+      font-size: 1rem;
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+
+    .modal-example {
+      background: var(--yellow-tint);
+      border: 2px solid var(--ink);
+      border-left: 6px solid var(--ink);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+
+    .modal-footer-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 14px;
+      border-top: 2px solid var(--ink);
+    }
+
+    .modal-footer-btns .btn {
+      flex: 1 1 180px;
+    }
+
+    /* ==========================================================================
+       8. MODE NAVIGATION TABS & TRUE/FALSE QUIZ SECTION
+       ========================================================================== */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      background: var(--bg-card);
+      border: 3px solid var(--ink);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 10px;
+    }
+
+    .mode-tab-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 14px;
+      font-size: 0.94rem;
+      font-weight: 900;
+      background: var(--bg-page);
+      border: 2.5px solid var(--ink);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-xs);
+      cursor: pointer;
+      transition: transform 0.1s ease, background-color 0.15s ease, box-shadow 0.1s ease;
+    }
+
+    .mode-tab-btn:hover {
+      background: var(--yellow-tint);
+    }
+
+    .mode-tab-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: none;
+    }
+
+    .mode-tab-btn.active {
+      background: var(--yellow);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .view-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .view-panel.hidden {
+      display: none;
+    }
+
+    /* Quiz Controls & Stats */
+    .quiz-top-card {
+      background: var(--bg-card);
+      border: 3px solid var(--ink);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .quiz-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .quiz-stats-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stat-box {
+      background: var(--bg-page);
+      border: 2.5px solid var(--ink);
+      border-radius: var(--radius-sm);
+      box-shadow: 3px 3px 0px var(--ink);
+      padding: 10px 12px;
+      text-align: center;
+    }
+
+    .stat-box.accent {
+      background: var(--yellow-tint);
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-sub);
+    }
+
+    .stat-value {
+      font-size: 1.25rem;
+      font-weight: 900;
+      line-height: 1.2;
+      margin-top: 2px;
+    }
+
+    /* Progress Bar */
+    .quiz-progress-wrap {
+      width: 100%;
+      height: 12px;
+      background: var(--bg-page);
+      border: 2px solid var(--ink);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+
+    .quiz-progress-fill {
+      height: 100%;
+      width: 10%;
+      background: var(--yellow);
+      border-right: 2px solid var(--ink);
+      transition: width 0.25s ease;
+    }
+
+    /* Quiz Flashcard 3D */
+    @keyframes cardPopIn {
+      0% { opacity: 0; transform: perspective(900px) rotateY(-8deg) scale(0.97); }
+      100% { opacity: 1; transform: perspective(900px) rotateY(0deg) scale(1); }
+    }
+
+    .quiz-card {
+      background: var(--bg-card);
+      border: 3px solid var(--ink);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 22px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      animation: cardPopIn 0.22s ease-out;
+    }
+
+    .quiz-card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .quiz-term-banner {
+      background: var(--yellow);
+      border: 2.5px solid var(--ink);
+      border-radius: var(--radius-md);
+      box-shadow: 4px 4px 0px var(--ink);
+      padding: 14px 16px;
+    }
+
+    .quiz-prompt-tag {
+      font-size: 0.74rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .quiz-term-heading {
+      font-size: clamp(1.35rem, 4vw, 1.85rem);
+      font-weight: 900;
+      line-height: 1.15;
+    }
+
+    .quiz-term-phonetic {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-top: 4px;
+      display: inline-block;
+      background: var(--bg-card);
+      border: 2px solid var(--ink);
+      padding: 1px 8px;
+      border-radius: 6px;
+    }
+
+    .quiz-statement-box {
+      background: var(--bg-page);
+      border: 2.5px dashed var(--ink);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .quiz-statement-label {
+      font-size: 0.75rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      color: var(--ink-sub);
+      margin-bottom: 6px;
+    }
+
+    .quiz-statement-text {
+      font-size: 1.04rem;
+      font-weight: 700;
+      line-height: 1.55;
+      color: var(--ink);
+    }
+
+    .quiz-actions-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .btn-tf {
+      padding: 14px 16px;
+      font-size: 1rem;
+      font-weight: 900;
+      border: 3px solid var(--ink);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+    }
+
+    .btn-tf:hover:not(:disabled) {
+      transform: translate(-1px, -1px);
+      box-shadow: 5px 5px 0px var(--ink);
+    }
+
+    .btn-tf:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .btn-tf:disabled {
+      cursor: default;
+      opacity: 0.72;
+    }
+
+    .btn-tf--true {
+      background: #B9FBC0;
+    }
+
+    .btn-tf--true:hover:not(:disabled) {
+      background: #98F5A3;
+    }
+
+    .btn-tf--false {
+      background: #FFD6D6;
+    }
+
+    .btn-tf--false:hover:not(:disabled) {
+      background: #FFBCBC;
+    }
+
+    .btn-tf-sub {
+      font-size: 0.72rem;
+      font-weight: 700;
+      opacity: 0.8;
+    }
+
+    /* Instant Feedback Box */
+    .quiz-feedback {
+      border: 2.5px solid var(--ink);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .quiz-feedback.show {
+      display: flex;
+    }
+
+    .quiz-feedback.correct {
+      background: #E6FCEF;
+      border-left: 7px solid #16A34A;
+    }
+
+    .quiz-feedback.wrong {
+      background: #FFF0F0;
+      border-left: 7px solid #DC2626;
+    }
+
+    .feedback-title {
+      font-size: 1.05rem;
+      font-weight: 900;
+    }
+
+    .feedback-detail {
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    .feedback-example {
+      font-size: 0.88rem;
+      background: var(--bg-card);
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      padding: 8px 12px;
+    }
+
+    /* Quiz Round Summary */
+    .quiz-summary-card {
+      background: var(--bg-card);
+      border: 3px solid var(--ink);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .summary-hero {
+      background: var(--yellow);
+      border: 2.5px solid var(--ink);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      text-align: center;
+    }
+
+    .summary-score-big {
+      font-size: 2.2rem;
+      font-weight: 900;
+      line-height: 1.1;
+      margin: 6px 0;
+    }
+
+    .missed-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .missed-item {
+      background: var(--bg-page);
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .missed-item-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 900;
+      margin-bottom: 4px;
+    }
+
+    /* Small Screen Adjustments */
+    @media (max-width: 480px) {
+      .header-top {
+        flex-direction: row;
+        align-items: flex-start;
+      }
+
+      .mascot-widget {
+        width: 92px;
+      }
+
+      .linggu-speech-bar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .mode-tab-btn {
+        font-size: 0.85rem;
+        padding: 10px 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ======================================================================
+         1. HEADER CARD WITH INTEGRATED STICKMAN MASCOT "LINGGU"
+         ====================================================================== -->
+    <header class="header-card">
+      <div class="header-top">
+        <div class="brand-block">
+          <span class="brand-pill">130 Istilah • 8 Cabang Linguistik</span>
+          <h1 class="brand-title"><mark>LINGUISTICK</mark></h1>
+          <p class="brand-subtitle">Kamus Interaktif Ilmu Linguistik Bahasa Indonesia</p>
+        </div>
+
+        <!-- Integrated Stickman Mascot "Linggu" -->
+        <div class="mascot-widget" id="lingguMascotBtn" role="button" tabindex="0" title="Klik Linggu untuk tips linguistik!">
+          <svg id="lingguSvg" width="76" height="82" viewBox="0 0 140 150" aria-label="Maskot Stickman Linggu">
+            <ellipse cx="70" cy="140" rx="30" ry="5" fill="#111111" opacity="0.2"/>
+            <g class="linggu-body">
+              <!-- Legs -->
+              <path d="M70 104 L54 136 L44 136" fill="none" stroke="#111111" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M70 104 L86 136 L96 136" fill="none" stroke="#111111" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- Torso -->
+              <line x1="70" y1="64" x2="70" y2="106" stroke="#111111" stroke-width="6.5" stroke-linecap="round"/>
+              <!-- Left Arm -->
+              <path d="M70 76 L48 88 L56 101" fill="none" stroke="#111111" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- Right Waving Arm -->
+              <g class="linggu-arm-wave">
+                <path d="M70 76 L97 62 L109 43" fill="none" stroke="#111111" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="109" cy="41" r="5" fill="#FFD60A" stroke="#111111" stroke-width="2.5"/>
+              </g>
+              <!-- Yellow Scarf -->
+              <path d="M55 64 Q70 73 85 64 L88 73 Q70 81 52 73 Z" fill="#FFD60A" stroke="#111111" stroke-width="3" stroke-linejoin="round"/>
+              <path d="M57 71 L48 92 L58 94 L64 74 Z" fill="#FFC300" stroke="#111111" stroke-width="3" stroke-linejoin="round"/>
+              <!-- Head & Yellow Cap -->
+              <g class="linggu-head">
+                <circle cx="70" cy="42" r="22" fill="#FFFFFF" stroke="#111111" stroke-width="4.5"/>
+                <path d="M49 34 C51 17, 89 17, 91 34 Z" fill="#FFD60A" stroke="#111111" stroke-width="3.5" stroke-linejoin="round"/>
+                <path d="M48 34 L102 32 C104 35, 96 38, 86 37 L48 36 Z" fill="#FFC300" stroke="#111111" stroke-width="3" stroke-linejoin="round"/>
+                <circle cx="70" cy="19" r="3.5" fill="#111111"/>
+                <g class="linggu-eyes">
+                  <circle cx="62" cy="43" r="3.3" fill="#111111"/>
+                  <circle cx="78" cy="43" r="3.3" fill="#111111"/>
+                </g>
+                <path id="lingguMouth" d="M62 51 Q70 58 78 51" fill="none" stroke="#111111" stroke-width="3.2" stroke-linecap="round"/>
+              </g>
+            </g>
+          </svg>
+          <span class="mascot-tag">LINGGU</span>
+        </div>
+      </div>
+
+      <!-- Speech Bubble Bar -->
+      <div class="linggu-speech-bar">
+        <div class="linggu-speech-text" id="lingguSpeechText">
+          Halo! Aku <strong>Linggu</strong>. Jelajahi 130 istilah di Kamus atau uji pemahamanmu di mode <strong>Kuis Benar/Salah</strong>!
+        </div>
+        <button type="button" class="btn btn--sm" id="headerSurpriseBtn">
+          <span>🎲 Acak Istilah</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ======================================================================
+         1B. PRIMARY MODE NAVIGATION TABS
+         ====================================================================== -->
+    <nav class="mode-tabs" aria-label="Navigasi Mode Aplikasi">
+      <button type="button" class="mode-tab-btn active" id="tabDictBtn" aria-selected="true">
+        <span>📖 Kamus (130 Istilah)</span>
+      </button>
+      <button type="button" class="mode-tab-btn" id="tabQuizBtn" aria-selected="false">
+        <span>⚡ Kuis Benar/Salah</span>
+      </button>
+    </nav>
+
+    <!-- ======================================================================
+         DICTIONARY VIEW PANEL
+         ====================================================================== -->
+    <div class="view-panel" id="dictViewPanel">
+      <!-- ====================================================================
+           2. WORD OF THE DAY (KATA HARI INI)
+           ==================================================================== -->
+      <section class="wotd-card" aria-label="Kata Hari Ini">
+        <div class="wotd-header">
+          <span class="wotd-badge">★ Kata Hari Ini</span>
+          <span class="tag-branch" id="wotdBranch">Fonologi</span>
+        </div>
+        <div class="wotd-meta">
+          <h2 class="wotd-term" id="wotdTerm">Fonem</h2>
+          <span class="tag-mono" id="wotdPhonetic">/fo.nem/</span>
+        </div>
+        <p class="wotd-def" id="wotdDef">Satuan bunyi bahasa terkecil yang bersifat fungsional dan mampu membedakan makna kata.</p>
+        <div class="wotd-footer">
+          <button type="button" class="btn btn--white btn--sm" id="wotdOpenBtn">📖 Lihat Detail & Contoh</button>
+          <button type="button" class="btn btn--white btn--sm" id="wotdCycleBtn">↻ Ganti Kata</button>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           3. SEARCH & FILTER CONTROLS
+           ==================================================================== -->
+      <section class="controls-card" aria-label="Pencarian dan Filter Istilah">
+        <div class="search-bar-row">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              type="search"
+              id="searchInput"
+              class="search-input"
+              placeholder="Cari istilah atau kata kunci definisi (misal: afiks, makna, otak)..."
+              autocomplete="off"
+            />
+            <button type="button" id="searchClearBtn" class="search-clear" title="Hapus pencarian" aria-label="Hapus pencarian">✕</button>
+          </div>
+          <div class="count-badge" id="resultCountBadge">Menampilkan 130 dari 130 istilah</div>
+        </div>
+
+        <div class="filter-block">
+          <span class="filter-title">Cabang Ilmu Linguistik</span>
+          <div class="category-list" id="categoryList"></div>
+        </div>
+
+        <div class="filter-block">
+          <span class="filter-title">Filter Abjad (A–Z)</span>
+          <div class="alpha-strip" id="alphaStrip"></div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           4. 3D INTERACTIVE TERMS GRID
+           ==================================================================== -->
+      <main>
+        <div class="terms-grid" id="termsGrid"></div>
+      </main>
+    </div>
+
+    <!-- ======================================================================
+         TRUE / FALSE QUIZ VIEW PANEL
+         ====================================================================== -->
+    <section class="view-panel hidden" id="quizViewPanel" aria-label="Kuis Benar atau Salah Linguistik">
+      <div class="quiz-top-card">
+        <div class="quiz-header-row">
+          <div>
+            <span class="filter-title">Mode Latihan Interaktif</span>
+            <h2 style="font-size: 1.25rem; font-weight: 900;">Kuis Benar atau Salah (10 Soal)</h2>
+          </div>
+          <button type="button" class="btn btn--white btn--sm" id="quizRestartBtn">↻ Mulai Ronde Baru</button>
+        </div>
+
+        <div class="filter-block">
+          <span class="filter-title">Pilih Cabang Linguistik untuk Soal Kuis</span>
+          <div class="category-list" id="quizCategoryList"></div>
+        </div>
+
+        <div class="quiz-stats-bar">
+          <div class="stat-box">
+            <div class="stat-label">Progres</div>
+            <div class="stat-value" id="quizProgressText">1 / 10</div>
+          </div>
+          <div class="stat-box accent">
+            <div class="stat-label">Skor Benar</div>
+            <div class="stat-value" id="quizScoreText">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Streak 🔥</div>
+            <div class="stat-value" id="quizStreakText">0</div>
+          </div>
+        </div>
+
+        <div class="quiz-progress-wrap" aria-hidden="true">
+          <div class="quiz-progress-fill" id="quizProgressFill"></div>
+        </div>
+      </div>
+
+      <!-- Active Quiz Flashcard -->
+      <div id="quizActiveArea"></div>
+    </section>
+  </div>
+
+  <!-- ========================================================================
+       5. CENTERED 3D DETAIL MODAL
+       ======================================================================== -->
+  <div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <div class="modal-top-bar">
+        <span class="card-num" id="modalEntryId">#001</span>
+        <button type="button" class="modal-close" id="modalCloseBtn" aria-label="Tutup modal">✕</button>
+      </div>
+
+      <div class="modal-hero-strip">
+        <div class="modal-linggu-badge" aria-hidden="true">
+          <!-- Mini Linggu Head Badge -->
+          <svg width="44" height="44" viewBox="0 0 140 140">
+            <circle cx="70" cy="78" r="40" fill="#FFFFFF" stroke="#111111" stroke-width="8"/>
+            <path d="M32 64 C36 30, 104 30, 108 64 Z" fill="#FFD60A" stroke="#111111" stroke-width="7" stroke-linejoin="round"/>
+            <path d="M30 64 L122 60 C124 66, 110 70, 94 68 L30 66 Z" fill="#FFC300" stroke="#111111" stroke-width="6" stroke-linejoin="round"/>
+            <circle cx="56" cy="80" r="6" fill="#111111"/>
+            <circle cx="84" cy="80" r="6" fill="#111111"/>
+            <path d="M56 96 Q70 108 84 96" fill="none" stroke="#111111" stroke-width="6" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h2 class="modal-term-name" id="modalTitle">Fonem</h2>
+          <div class="modal-tags">
+            <span class="tag-mono" id="modalPhonetic">/fo.nem/</span>
+            <span class="card-branch" id="modalBranch">Fonologi</span>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="modal-label">Definisi</div>
+        <p class="modal-def" id="modalDefinition">Definisi lengkap.</p>
+      </div>
+
+      <div>
+        <div class="modal-label">Contoh Penggunaan</div>
+        <div class="modal-example" id="modalExample">Contoh kalimat.</div>
+      </div>
+
+      <div class="modal-footer-btns">
+        <button type="button" class="btn btn--white" id="modalCopyBtn">
+          <span id="modalCopyText">📋 Salin Definisi</span>
+        </button>
+        <button type="button" class="btn" id="modalRandomBtn">
+          <span>🎲 Acak Istilah (Surprise Me!)</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       6. JAVASCRIPT DATA (EXACTLY 130 TERMS) & INTERACTIVE LOGIC
+       ======================================================================== -->
+  <script>
+    const LINGUISTIC_TERMS = [
+      // ==================== 1 - 20: FONOLOGI ====================
+      {
+        id: 1,
+        istilah: "Fonem",
+        kategori: "Fonologi",
+        pelafalan: "/fo.nem/",
+        definisi: "Satuan bunyi bahasa terkecil yang bersifat fungsional dan mampu membedakan makna kata.",
+        contoh: "Bunyi /p/ dan /b/ adalah fonem berbeda karena membedakan makna kata 'pola' dan 'bola'."
+      },
+      {
+        id: 2,
+        istilah: "Alofon",
+        kategori: "Fonologi",
+        pelafalan: "/a.lo.fon/",
+        definisi: "Variasi pelafalan dari satu fonem yang sama berdasarkan posisi atau lingkungan bunyinya tanpa mengubah makna kata.",
+        contoh: "Fonem /k/ pada kata 'kopi' (lepas) dan 'bapak' (hambat glotal) merupakan dua alofon dari fonem /k/."
+      },
+      {
+        id: 3,
+        istilah: "Fonetik",
+        kategori: "Fonologi",
+        pelafalan: "/fo.ne.tik/",
+        definisi: "Cabang ilmu bahasa yang menyelidiki penghasilan, penyampaian, dan penerimaan bunyi bahasa secara fisik tanpa memperhatikan fungsinya sebagai pembeda makna.",
+        contoh: "Fonetik artikulatoris mempelajari bagaimana lidah menyentuh langit-langit mulut saat melafalkan bunyi [t]."
+      },
+      {
+        id: 4,
+        istilah: "Fonologi",
+        kategori: "Fonologi",
+        pelafalan: "/fo.no.lo.gi/",
+        definisi: "Bidang dalam linguistik yang mempelajari sistem, pola, dan fungsi bunyi-bunyi bahasa dalam suatu bahasa tertentu.",
+        contoh: "Dalam fonologi bahasa Indonesia, gugus konsonan /ng/ dapat muncul di awal kata seperti pada 'ngantuk'."
+      },
+      {
+        id: 5,
+        istilah: "Artikulasi",
+        kategori: "Fonologi",
+        pelafalan: "/ar.ti.ku.la.si/",
+        definisi: "Gerakan organ ucap manusia (seperti lidah, bibir, gigi, dan langit-langit) untuk menghasilkan bunyi bahasa tertentu.",
+        contoh: "Bunyi bilabial [p], [b], dan [m] dihasilkan melalui artikulasi pertemuan bibir atas dan bibir bawah."
+      },
+      {
+        id: 6,
+        istilah: "Vokal",
+        kategori: "Fonologi",
+        pelafalan: "/vo.kal/",
+        definisi: "Bunyi bahasa yang dihasilkan tanpa hambatan pada saluran suara di atas glotis sehingga arus udara mengalir bebas.",
+        contoh: "Bahasa Indonesia memiliki enam fonem vokal utama, yaitu /a/, /i/, /u/, /e/, /ə/ (pepet), dan /o/."
+      },
+      {
+        id: 7,
+        istilah: "Konsonan",
+        kategori: "Fonologi",
+        pelafalan: "/kon.so.nan/",
+        definisi: "Bunyi bahasa yang dihasilkan dengan menghambat atau menyempitkan arus udara pada sebagian saluran suara.",
+        contoh: "Huruf awal pada kata 'sapu', 'buku', dan 'meja' melambangkan bunyi konsonan /s/, /b/, dan /m/."
+      },
+      {
+        id: 8,
+        istilah: "Diftong",
+        kategori: "Fonologi",
+        pelafalan: "/dif.tong/",
+        definisi: "Dua bunyi vokal yang diucapkan dalam satu hembusan napas sehingga membentuk satu puncak kenyaringan dalam satu suku kata.",
+        contoh: "Gabungan huruf 'au' pada kata 'pulau' dan 'ai' pada kata 'pantai' merupakan diftong."
+      },
+      {
+        id: 9,
+        istilah: "Silabel",
+        kategori: "Fonologi",
+        pelafalan: "/si.la.bel/",
+        definisi: "Satuan ritmis terkecil dalam ujaran yang terdiri atas satu puncak kenyaringan (umumnya vokal) yang dapat didahului atau diikuti konsonan.",
+        contoh: "Kata 'per-pus-ta-ka-an' terdiri atas lima silabel atau suku kata."
+      },
+      {
+        id: 10,
+        istilah: "Suprasegmental",
+        kategori: "Fonologi",
+        pelafalan: "/su.pra.seg.men.tal/",
+        definisi: "Ciri bunyi yang menyertai bunyi segmental (vokal dan konsonan), seperti tekanan, nada, jeda, dan intonasi.",
+        contoh: "Perubahan intonasi suprasegmental mengubah kalimat berita 'Dia pulang.' menjadi kalimat tanya 'Dia pulang?'."
+      },
+      {
+        id: 11,
+        istilah: "Intonasi",
+        kategori: "Fonologi",
+        pelafalan: "/in.to.na.si/",
+        definisi: "Pola perubahan tinggi rendahnya nada suara dalam satu rangkaian kalimat atau ujaran yang membedakan maksud kalimat.",
+        contoh: "Intonasi naik di akhir kalimat menandakan pertanyaan dalam tuturan bahasa Indonesia lisan."
+      },
+      {
+        id: 12,
+        istilah: "Jeda",
+        kategori: "Fonologi",
+        pelafalan: "/je.da/",
+        definisi: "Hentian sebentar dalam arus ujaran yang berfungsi membatasi satuan gramatikal dan mencegah ambiguitas makna.",
+        contoh: "Perbedaan jeda membedakan makna 'istri / kolonel baru' dengan 'istri kolonel / baru'."
+      },
+      {
+        id: 13,
+        istilah: "Asimilasi",
+        kategori: "Fonologi",
+        pelafalan: "/a.si.mi.la.si/",
+        definisi: "Perubahan bunyi akibat pengaruh bunyi lain yang berdekatan sehingga kedua bunyi tersebut menjadi mirip atau sama.",
+        contoh: "Prefiks 'meN-' berubah menjadi 'mem-' ketika bertemu kata dasar berawalan bilabial seperti pada 'membaca'."
+      },
+      {
+        id: 14,
+        istilah: "Disimilasi",
+        kategori: "Fonologi",
+        pelafalan: "/di.si.mi.la.si/",
+        definisi: "Proses perubahan dua bunyi yang sama atau mirip menjadi bunyi yang berbeda agar lebih mudah dilafalkan.",
+        contoh: "Kata serapan Sanskerta 'citta' berubah menjadi 'cipta' dalam bahasa Indonesia karena disimilasi konsonan."
+      },
+      {
+        id: 15,
+        istilah: "Metatesis",
+        kategori: "Fonologi",
+        pelafalan: "/me.ta.te.sis/",
+        definisi: "Pertukaran letak dua fonem atau suku kata di dalam sebuah kata.",
+        contoh: "Kata 'jalur' sering mengalami metatesis dalam percakapan menjadi 'lajur', atau 'kerikil' menjadi 'kelikir'."
+      },
+      {
+        id: 16,
+        istilah: "Epentesis",
+        kategori: "Fonologi",
+        pelafalan: "/e.pen.te.sis/",
+        definisi: "Penyisipan satu bunyi vokal atau konsonan di tengah kata untuk memudahkan pelafalan gugus bunyi.",
+        contoh: "Penyisipan bunyi [ə] pada kata 'putra' menjadi 'putera' atau 'sutra' menjadi 'sutera'."
+      },
+      {
+        id: 17,
+        istilah: "Elisi",
+        kategori: "Fonologi",
+        pelafalan: "/e.li.si/",
+        definisi: "Penghilangan satu atau lebih bunyi (vokal, konsonan, atau suku kata) dalam pengucapan kata secara cepat.",
+        contoh: "Kata 'tidak' sering mengalami elisi dalam tuturan santai menjadi 'tak' atau 'nggak'."
+      },
+      {
+        id: 18,
+        istilah: "Nasalisasi",
+        kategori: "Fonologi",
+        pelafalan: "/na.sa.li.sa.si/",
+        definisi: "Proses pelafalan bunyi dengan mengalirkan sebagian udara melalui rongga hidung.",
+        contoh: "Awalan 'meN-' memicu nasalisasi pada kata 'sapu' menjadi 'menyapu' dan 'tulis' menjadi 'menulis'."
+      },
+      {
+        id: 19,
+        istilah: "Pasangan Minimal",
+        kategori: "Fonologi",
+        pelafalan: "/pa.sa.ngan mi.ni.mal/",
+        definisi: "Sepasang kata yang memiliki bentuk hampir identik dan hanya berbeda pada satu bunyi di posisi yang sama dengan makna berbeda.",
+        contoh: "Pasangan kata 'tari' dan 'dari' membuktikan bahwa /t/ dan /d/ adalah fonem yang berbeda."
+      },
+      {
+        id: 20,
+        istilah: "Ortografi",
+        kategori: "Fonologi",
+        pelafalan: "/or.to.gra.fi/",
+        definisi: "Sistem ejaan baku suatu bahasa yang mengatur pelambangan bunyi bahasa ke dalam huruf dan tanda baca.",
+        contoh: "Pedoman Umum Ejaan Bahasa Indonesia (PUEBI/EYD V) merupakan acuan ortografi resmi bahasa Indonesia."
+      },
+
+      // ==================== 21 - 38: MORFOLOGI ====================
+      {
+        id: 21,
+        istilah: "Morfem",
+        kategori: "Morfologi",
+        pelafalan: "/mor.fem/",
+        definisi: "Satuan gramatikal terkecil yang memiliki makna leksikal maupun gramatikal dan tidak dapat dibagi lagi menjadi satuan bermakna lebih kecil.",
+        contoh: "Kata 'berlari' terdiri atas dua morfem, yaitu morfem terikat 'ber-' dan morfem bebas 'lari'."
+      },
+      {
+        id: 22,
+        istilah: "Alomorf",
+        kategori: "Morfologi",
+        pelafalan: "/a.lo.morf/",
+        definisi: "Variasi bentuk dari satu morfem yang sama karena pengaruh lingkungan bunyi kata dasar yang dilekatinya.",
+        contoh: "Morfem 'ber-' memiliki alomorf 'ber-' (berjalan), 'be-' (bekerja), dan 'bel-' (belajar)."
+      },
+      {
+        id: 23,
+        istilah: "Morfologi",
+        kategori: "Morfologi",
+        pelafalan: "/mor.fo.lo.gi/",
+        definisi: "Cabang linguistik yang mempelajari struktur internal kata dan proses pembentukan kata.",
+        contoh: "Morfologi menganalisis bagaimana kata dasar 'ajar' berubah menjadi 'pelajar', 'pengajar', dan 'pelajaran'."
+      },
+      {
+        id: 24,
+        istilah: "Afiks",
+        kategori: "Morfologi",
+        pelafalan: "/a.fiks/",
+        definisi: "Morfem terikat yang dibubuhkan pada kata dasar untuk membentuk kata baru dengan makna atau kelas kata yang berbeda.",
+        contoh: "Imbuhan 'me-', '-kan', 'di-', dan 'ke-an' adalah jenis-jenis afiks dalam bahasa Indonesia."
+      },
+      {
+        id: 25,
+        istilah: "Prefiks",
+        kategori: "Morfologi",
+        pelafalan: "/pre.fiks/",
+        definisi: "Afiks atau imbuhan yang diletakkan di bagian depan kata dasar (awalan).",
+        contoh: "Awalan 'ter-' pada kata 'tertinggi' dan 'pe-' pada kata 'pelukis' adalah contoh prefiks."
+      },
+      {
+        id: 26,
+        istilah: "Sufiks",
+        kategori: "Morfologi",
+        pelafalan: "/su.fiks/",
+        definisi: "Afiks atau imbuhan yang diletakkan di bagian belakang kata dasar (akhiran).",
+        contoh: "Akhiran '-an' pada 'makanan' dan '-i' pada 'sirami' merupakan sufiks."
+      },
+      {
+        id: 27,
+        istilah: "Infiks",
+        kategori: "Morfologi",
+        pelafalan: "/in.fiks/",
+        definisi: "Afiks atau imbuhan yang disisipkan di tengah-tengah kata dasar (sisipan).",
+        contoh: "Sisipan '-el-' pada 'gigi' menjadi 'geligi' dan '-em-' pada 'getar' menjadi 'gemetar'."
+      },
+      {
+        id: 28,
+        istilah: "Konfiks",
+        kategori: "Morfologi",
+        pelafalan: "/kon.fiks/",
+        definisi: "Afiks gabungan yang terdiri atas awalan dan akhiran yang melekat secara bersamaan sebagai satu kesatuan makna.",
+        contoh: "Imbuhan 'ke-an' pada kata 'kebersihan' dan 'per-an' pada 'persatuan' adalah konfiks."
+      },
+      {
+        id: 29,
+        istilah: "Reduplikasi",
+        kategori: "Morfologi",
+        pelafalan: "/re.du.pli.ka.si/",
+        definisi: "Proses pembentukan kata melalui pengulangan satuan gramatikal, baik seluruhnya maupun sebagian.",
+        contoh: "Kata 'rumah-rumah' (reduplikasi penuh) dan 'dedaunan' (reduplikasi dwipurwa berimbuhan)."
+      },
+      {
+        id: 30,
+        istilah: "Komposisi",
+        kategori: "Morfologi",
+        pelafalan: "/kom.po.si.si/",
+        definisi: "Proses penggabungan dua morfem dasar atau lebih yang menghasilkan satu kata majemuk dengan makna baru.",
+        contoh: "Gabungan 'rumah' dan 'sakit' membentuk kata majemuk 'rumah sakit' melalui proses komposisi."
+      },
+      {
+        id: 31,
+        istilah: "Abreviasi",
+        kategori: "Morfologi",
+        pelafalan: "/a.bre.vi.a.si/",
+        definisi: "Proses pemendekan satu atau beberapa bagian leksem sehingga terbentuk wujud kata baru yang lebih ringkas.",
+        contoh: "Singkatan 'KTP', akronim 'Pemilu', dan penggalan 'info' termasuk hasil abreviasi."
+      },
+      {
+        id: 32,
+        istilah: "Akronim",
+        kategori: "Morfologi",
+        pelafalan: "/a.kro.nim/",
+        definisi: "Kependekan yang berupa gabungan huruf atau suku kata yang ditulis dan dilafalkan sebagai kata wajar.",
+        contoh: "Kata 'daring' (dalam jaringan) dan 'tilang' (bukti pelanggaran) adalah akronim populer."
+      },
+      {
+        id: 33,
+        istilah: "Klipping",
+        kategori: "Morfologi",
+        pelafalan: "/klip.ping/",
+        definisi: "Pemotongan bagian awal atau akhir sebuah kata tanpa mengubah makna dasarnya untuk kepraktisan tutur.",
+        contoh: "Kata 'foto' dari 'fotografi' dan 'prof' dari 'profesor' merupakan hasil klipping."
+      },
+      {
+        id: 34,
+        istilah: "Derivasi",
+        kategori: "Morfologi",
+        pelafalan: "/de.ri.va.si/",
+        definisi: "Proses pembentukan kata baru melalui pengimbuhan yang mengubah identitas leksikal atau kelas kata dasarnya.",
+        contoh: "Kata sifat 'indah' (adjektiva) mengalami derivasi menjadi 'keindahan' (nomina)."
+      },
+      {
+        id: 35,
+        istilah: "Infleksi",
+        kategori: "Morfologi",
+        pelafalan: "/in.flek.si/",
+        definisi: "Perubahan bentuk kata untuk menyesuaikan fungsi gramatikal dalam kalimat tanpa mengubah kelas kata atau makna leksikal.",
+        contoh: "Perubahan bentuk verba 'menulis' menjadi 'ditulis' menunjukkan perubahan diatesis aktif ke pasif."
+      },
+      {
+        id: 36,
+        istilah: "Klitika",
+        kategori: "Morfologi",
+        pelafalan: "/kli.ti.ka/",
+        definisi: "Bentuk morfem terikat yang secara fonologis bergantung pada kata di sebelahnya, tetapi secara sintaktis berfungsi seperti kata.",
+        contoh: "Bentuk '-ku', '-mu', '-nya' (enklitik) dan 'ku-', 'kau-' (proklitik) pada 'kubaca bukumu'."
+      },
+      {
+        id: 37,
+        istilah: "Morfofonemik",
+        kategori: "Morfologi",
+        pelafalan: "/mor.fo.fo.ne.mik/",
+        definisi: "Kajian mengenai perubahan fonem yang terjadi akibat pertemuan dua morfem dalam proses pembentukan kata.",
+        contoh: "Peluluhan fonem /t/ pada kata 'tulis' ketika mendapat prefiks 'meN-' menjadi 'menulis'."
+      },
+      {
+        id: 38,
+        istilah: "Leksem",
+        kategori: "Morfologi",
+        pelafalan: "/lek.sem/",
+        definisi: "Satuan leksikal abstrak yang mendasari berbagai bentuk kata inflektif dalam kamus.",
+        contoh: "Kata 'baca', 'membaca', 'dibaca', dan 'terbaca' berasal dari satu leksem yang sama, yakni BACA."
+      },
+
+      // ==================== 39 - 56: SINTAKSIS ====================
+      {
+        id: 39,
+        istilah: "Sintaksis",
+        kategori: "Sintaksis",
+        pelafalan: "/sin.tak.sis/",
+        definisi: "Cabang linguistik yang mengatur hubungan antarkata dalam membentuk frasa, klausa, dan kalimat.",
+        contoh: "Aturan sintaksis bahasa Indonesia umumnya mengikuti pola urutan Subjek–Predikat–Objek (SPO)."
+      },
+      {
+        id: 40,
+        istilah: "Sintagma",
+        kategori: "Sintaksis",
+        pelafalan: "/sin.tag.ma/",
+        definisi: "Satuan gramatikal yang terdiri atas dua unsur atau lebih yang tersusun secara linear dan memiliki hubungan struktur.",
+        contoh: "Rangkaian 'buku baru itu' merupakan satu sintagma nominal yang menduduki satu fungsi kalimat."
+      },
+      {
+        id: 41,
+        istilah: "Frasa",
+        kategori: "Sintaksis",
+        pelafalan: "/fra.sa/",
+        definisi: "Gabungan dua kata atau lebih yang bersifat nonpredikatif (tidak memiliki hubungan subjek dan predikat).",
+        contoh: "Gabungan kata 'sangat rajin' (frasa adjektival) dan 'di atas meja' (frasa preposisional)."
+      },
+      {
+        id: 42,
+        istilah: "Klausa",
+        kategori: "Sintaksis",
+        pelafalan: "/klau.sa/",
+        definisi: "Satuan gramatikal berupa kelompok kata yang sekurang-kurangnya terdiri atas subjek dan predikat serta berpotensi menjadi kalimat.",
+        contoh: "Dalam kalimat 'Ibu memasak ketika ayah membaca', terdapat dua klausa yang dihubungkan konjungsi."
+      },
+      {
+        id: 43,
+        istilah: "Kalimat",
+        kategori: "Sintaksis",
+        pelafalan: "/ka.li.mat/",
+        definisi: "Satuan bahasa terkecil yang mengungkapkan pikiran utuh, diawali huruf kapital dan diakhiri intonasi final.",
+        contoh: "'Mahasiswa linguistik sedang menganalisis data korpus.' adalah contoh kalimat lengkap."
+      },
+      {
+        id: 44,
+        istilah: "Subjek",
+        kategori: "Sintaksis",
+        pelafalan: "/sub.jek/",
+        definisi: "Fungsi sintaksis yang menjadi pokok pembicaraan atau pelaku utama yang dijelaskan oleh predikat.",
+        contoh: "Pada kalimat 'Kucing hitam itu mengejar tikus', frasa 'Kucing hitam itu' berfungsi sebagai subjek."
+      },
+      {
+        id: 45,
+        istilah: "Predikat",
+        kategori: "Sintaksis",
+        pelafalan: "/pre.di.kat/",
+        definisi: "Unsur inti kalimat yang menjelaskan tindakan, keadaan, atau ciri yang dilakukan atau dimiliki oleh subjek.",
+        contoh: "Kata 'menulis' dalam kalimat 'Rani menulis puisi' menduduki fungsi predikat."
+      },
+      {
+        id: 46,
+        istilah: "Objek",
+        kategori: "Sintaksis",
+        pelafalan: "/ob.jek/",
+        definisi: "Fungsi sintaksis yang melengkapi predikat verbal aktif transitif dan dapat berubah menjadi subjek saat kalimat dipasifkan.",
+        contoh: "'Surat resmi' adalah objek pada kalimat 'Sekretaris mengetik surat resmi'."
+      },
+      {
+        id: 47,
+        istilah: "Pelengkap",
+        kategori: "Sintaksis",
+        pelafalan: "/pe.leng.kap/",
+        definisi: "Unsur kalimat yang melengkapi predikat berimbuhan tertentu (seperti ber- atau me-kan) tetapi tidak dapat dijadikan subjek kalimat pasif.",
+        contoh: "Kata 'pancasila' dalam kalimat 'Negara kita berdasarkan Pancasila' berfungsi sebagai pelengkap."
+      },
+      {
+        id: 48,
+        istilah: "Keterangan",
+        kategori: "Sintaksis",
+        pelafalan: "/ke.te.ra.ngan/",
+        definisi: "Fungsi sintaksis yang memberikan informasi tambahan mengenai waktu, tempat, cara, atau sebab dan letaknya dapat berpindah.",
+        contoh: "Frasa 'pada pagi hari' dalam 'Kami berolahraga pada pagi hari' merupakan keterangan waktu."
+      },
+      {
+        id: 49,
+        istilah: "Transitivitas",
+        kategori: "Sintaksis",
+        pelafalan: "/tran.si.ti.vi.tas/",
+        definisi: "Sifat kata kerja (verba) yang menentukan perlu tidaknya kehadiran objek di belakang predikat.",
+        contoh: "Verba 'membeli' bersifat transitif (perlu objek), sedangkan 'tidur' bersifat intransitif."
+      },
+      {
+        id: 50,
+        istilah: "Diatesis",
+        kategori: "Sintaksis",
+        pelafalan: "/di.a.te.sis/",
+        definisi: "Kategori gramatikal yang menunjukkan hubungan antara pelaku (subjek) dan tindakan yang dinyatakan predikat, seperti aktif dan pasif.",
+        contoh: "Kalimat 'Adik memakan roti' berdiatesis aktif, sedangkan 'Roti dimakan adik' berdiatesis pasif."
+      },
+      {
+        id: 51,
+        istilah: "Konjungsi",
+        kategori: "Sintaksis",
+        pelafalan: "/kon.jung.si/",
+        definisi: "Kata tugas yang menghubungkan dua satuan bahasa yang sederajat maupun tidak sederajat (kata, frasa, klausa, atau kalimat).",
+        contoh: "Kata 'dan', 'tetapi', 'karena', serta 'meskipun' termasuk dalam kelas kata konjungsi."
+      },
+      {
+        id: 52,
+        istilah: "Preposisi",
+        kategori: "Sintaksis",
+        pelafalan: "/pre.po.si.si/",
+        definisi: "Kata depan yang diletakkan sebelum nomina untuk menandai hubungan tempat, arah, waktu, atau cara.",
+        contoh: "Kata 'di', 'ke', 'dari', dan 'kepada' pada 'dari Bandung ke Jakarta' adalah preposisi."
+      },
+      {
+        id: 53,
+        istilah: "Elipsis",
+        kategori: "Sintaksis",
+        pelafalan: "/e.lip.sis/",
+        definisi: "Pelesapan satu atau beberapa unsur kalimat yang sudah diketahui maknanya dari konteks agar kalimat lebih efisien.",
+        contoh: "Dalam dialog 'Mau minum apa? — Kopi saja', subjek dan predikat 'Saya mau minum' mengalami elipsis."
+      },
+      {
+        id: 54,
+        istilah: "Inversi",
+        kategori: "Sintaksis",
+        pelafalan: "/in.ver.si/",
+        definisi: "Pembalikan susunan fungsi kalimat dari pola umum Subjek–Predikat menjadi Predikat–Subjek untuk penekanan.",
+        contoh: "Kalimat 'Datanglah ia ke pesta itu' menggunakan pola inversi karena predikat mendahului subjek."
+      },
+      {
+        id: 55,
+        istilah: "Ambiguitas Sintaktis",
+        kategori: "Sintaksis",
+        pelafalan: "/am.bi.gui.tas sin.tak.tis/",
+        definisi: "Kegandaan makna yang muncul akibat perbedaan pengelompokan struktur frasa atau klausa dalam satu kalimat.",
+        contoh: "Frasa 'lukisan ayah' dapat bermakna lukisan milik ayah, buatan ayah, atau bergambar wajah ayah."
+      },
+      {
+        id: 56,
+        istilah: "Valensi",
+        kategori: "Sintaksis",
+        pelafalan: "/va.len.si/",
+        definisi: "Kemampuan sebuah verba untuk mengikat sejumlah argumen wajib (seperti subjek dan objek) agar membentuk kalimat berterima.",
+        contoh: "Verba 'memberi' memiliki valensi tiga karena membutuhkan pemberi, penerima, dan benda yang diberikan."
+      },
+
+      // ==================== 57 - 74: SEMANTIK ====================
+      {
+        id: 57,
+        istilah: "Semantik",
+        kategori: "Semantik",
+        pelafalan: "/se.man.tik/",
+        definisi: "Cabang linguistik yang mengkaji makna tanda bahasa, kata, frasa, dan kalimat secara sistematis.",
+        contoh: "Kajian semantik menjelaskan mengapa kata 'bunga' dapat bermakna kembang maupun keuntungan bank."
+      },
+      {
+        id: 58,
+        istilah: "Polisemi",
+        kategori: "Semantik",
+        pelafalan: "/po.li.se.mi/",
+        definisi: "Relasi makna pada satu kata yang memiliki lebih dari satu arti yang masih saling berkaitan secara konseptual.",
+        contoh: "Kata 'kepala' berpolisemi karena dapat berarti bagian tubuh atas, pimpinan kantor, atau bagian atas surat."
+      },
+      {
+        id: 59,
+        istilah: "Homonim",
+        kategori: "Semantik",
+        pelafalan: "/ho.mo.nim/",
+        definisi: "Dua kata atau lebih yang memiliki ejaan dan pelafalan yang sama persis, tetapi berasal dari sumber berbeda dan maknanya tidak berkaitan.",
+        contoh: "Kata 'bisa' (dapat/mampu) dan 'bisa' (racun ular) merupakan pasangan homonim."
+      },
+      {
+        id: 60,
+        istilah: "Homofon",
+        kategori: "Semantik",
+        pelafalan: "/ho.mo.fon/",
+        definisi: "Kata-kata yang memiliki bunyi pelafalan yang sama, tetapi berbeda ejaan maupun maknanya.",
+        contoh: "Kata 'bank' (lembaga keuangan) dan 'bang' (sapaan kakak laki-laki) adalah homofon."
+      },
+      {
+        id: 61,
+        istilah: "Homograf",
+        kategori: "Semantik",
+        pelafalan: "/ho.mo.graf/",
+        definisi: "Kata-kata yang memiliki tulisan atau ejaan yang sama persis, tetapi berbeda pelafalan dan maknanya.",
+        contoh: "Kata 'apel' (/a.pəl/ buah) dan 'apel' (/a.pel/ upacara) merupakan pasangan homograf."
+      },
+      {
+        id: 62,
+        istilah: "Sinonim",
+        kategori: "Semantik",
+        pelafalan: "/si.no.nim/",
+        definisi: "Hubungan kemiripan atau kesamaan makna antara dua kata atau lebih yang berbeda bentuknya.",
+        contoh: "Kata 'indah', 'elok', dan 'cantik' memiliki relasi sinonim dengan nuansa konteks masing-masing."
+      },
+      {
+        id: 63,
+        istilah: "Antonim",
+        kategori: "Semantik",
+        pelafalan: "/an.to.nim/",
+        definisi: "Hubungan perlawanan atau pertentangan makna antara dua buah kata.",
+        contoh: "Pasangan kata 'panas–dingin', 'tinggi–rendah', dan 'hidup–mati' adalah contoh antonim."
+      },
+      {
+        id: 64,
+        istilah: "Hiponim",
+        kategori: "Semantik",
+        pelafalan: "/hi.po.nim/",
+        definisi: "Kata yang maknanya tercakup di dalam makna kata lain yang lebih umum (superordinat).",
+        contoh: "Kata 'mawar', 'melati', dan 'anggrek' merupakan hiponim dari kata 'bunga'."
+      },
+      {
+        id: 65,
+        istilah: "Hipernim",
+        kategori: "Semantik",
+        pelafalan: "/hi.per.nim/",
+        definisi: "Kata bermakna umum yang membawahi sejumlah kata lain yang maknanya lebih khusus.",
+        contoh: "Kata 'kendaraan' adalah hipernim bagi 'mobil', 'sepeda motor', 'kereta api', dan 'pesawat'."
+      },
+      {
+        id: 66,
+        istilah: "Meronim",
+        kategori: "Semantik",
+        pelafalan: "/me.ro.nim/",
+        definisi: "Relasi makna yang menunjukkan hubungan bagian terhadap keseluruhan dari suatu entitas.",
+        contoh: "Kata 'setir', 'roda', dan 'mesin' merupakan meronim dari kata 'mobil'."
+      },
+      {
+        id: 67,
+        istilah: "Denotasi",
+        kategori: "Semantik",
+        pelafalan: "/de.no.ta.si/",
+        definisi: "Makna dasar, lugas, dan objektif suatu kata sesuai dengan acuan sebenarnya tanpa nilai rasa tambahan.",
+        contoh: "Makna denotasi kata 'kursi' adalah tempat duduk berkaki empat dan bersandaran."
+      },
+      {
+        id: 68,
+        istilah: "Konotasi",
+        kategori: "Semantik",
+        pelafalan: "/ko.no.ta.si/",
+        definisi: "Makna tambahan berupa nilai rasa, emosi, atau asosiasi budaya yang menyertai makna dasar sebuah kata.",
+        contoh: "Dalam kalimat 'Ia mengincar kursi jabatan', kata 'kursi' berkonotasi kekuasaan atau kedudukan."
+      },
+      {
+        id: 69,
+        istilah: "Ameliorasi",
+        kategori: "Semantik",
+        pelafalan: "/a.me.li.o.ra.si/",
+        definisi: "Perubahan makna kata yang menyebabkan nilai rasanya menjadi lebih tinggi, halus, atau terhormat daripada makna sebelumnya.",
+        contoh: "Kata 'wanita' dan 'pramuniaga' dirasakan lebih halus dibandingkan 'perempuan' atau 'pelayan toko' di masa lampau."
+      },
+      {
+        id: 70,
+        istilah: "Peyorasi",
+        kategori: "Semantik",
+        pelafalan: "/pe.yo.ra.si/",
+        definisi: "Perubahan makna kata yang mengakibatkan nilai rasanya menurun, menjadi kurang sopan, atau berkonotasi negatif.",
+        contoh: "Kata 'gerombolan' dahulu bermakna kelompok biasa, tetapi kini berkonotasi negatif sebagai kawanan pengacau."
+      },
+      {
+        id: 71,
+        istilah: "Sinestesia",
+        kategori: "Semantik",
+        pelafalan: "/si.nes.te.si.a/",
+        definisi: "Perubahan atau pertukaran tanggapan makna antara dua indra manusia yang berlainan.",
+        contoh: "Ungkapan 'suaranya manis sekali' memindahkan tanggapan indra pengecap ('manis') ke indra pendengaran ('suara')."
+      },
+      {
+        id: 72,
+        istilah: "Kolokasi",
+        kategori: "Semantik",
+        pelafalan: "/ko.lo.ka.si/",
+        definisi: "Kecenderungan tetap beberapa kata untuk hadir berdampingan secara alami dalam pemakaian bahasa.",
+        contoh: "Kata 'gajah' berkolokasi dengan 'belalai', sedangkan 'mencuci' berkolokasi dengan 'tangan' atau 'pakaian'."
+      },
+      {
+        id: 73,
+        istilah: "Medan Makna",
+        kategori: "Semantik",
+        pelafalan: "/me.dan mak.na/",
+        definisi: "Kelompok kata atau leksem yang maknanya saling berhubungan karena berada dalam satu bidang konsep yang sama.",
+        contoh: "Kata 'guru', 'kurikulum', 'kelas', 'ujian', dan 'rapor' berada dalam medan makna pendidikan."
+      },
+      {
+        id: 74,
+        istilah: "Leksikon",
+        kategori: "Semantik",
+        pelafalan: "/lek.si.kon/",
+        definisi: "Kekayaan kosakata yang dimiliki oleh suatu bahasa, bidang ilmu, atau seorang penutur.",
+        contoh: "Kamus Besar Bahasa Indonesia mendokumentasikan ratusan ribu entri leksikon bahasa Indonesia."
+      },
+
+      // ==================== 75 - 90: PRAGMATIK ====================
+      {
+        id: 75,
+        istilah: "Pragmatik",
+        kategori: "Pragmatik",
+        pelafalan: "/prag.ma.tik/",
+        definisi: "Cabang linguistik yang mempelajari makna ujaran berdasarkan konteks situasi, penutur, lawan tutur, dan tujuan komunikasi.",
+        contoh: "Secara pragmatik, kalimat 'Ruangan ini panas sekali' dapat berfungsi sebagai permintaan agar AC dinyalakan."
+      },
+      {
+        id: 76,
+        istilah: "Deiksis",
+        kategori: "Pragmatik",
+        pelafalan: "/de.ik.sis/",
+        definisi: "Kata atau ungkapan yang rujukannya berpindah-pindah bergantung pada siapa yang berbicara, kapan, dan di mana tuturan terjadi.",
+        contoh: "Kata 'saya', 'kamu', 'di sini', dan 'besok' adalah deiksis karena maknanya bergantung pada konteks penutur."
+      },
+      {
+        id: 77,
+        istilah: "Implikatur",
+        kategori: "Pragmatik",
+        pelafalan: "/im.pli.ka.tur/",
+        definisi: "Maksud tersembunyi atau makna tersirat yang ingin disampaikan penutur di balik makna harfiah ucapannya.",
+        contoh: "Jawaban 'Besok saya ada ujian pagi' saat diajak begadang mengandung implikatur penolakan secara halus."
+      },
+      {
+        id: 78,
+        istilah: "Tindak Tutur",
+        kategori: "Pragmatik",
+        pelafalan: "/tin.dak tu.tur/",
+        definisi: "Tindakan nyata yang dilakukan seseorang melalui pengujaran kalimat, seperti berjanji, meminta, memuji, atau menolak.",
+        contoh: "Mengucapkan 'Saya berjanji akan datang tepat waktu' merupakan tindak tutur komisif."
+      },
+      {
+        id: 79,
+        istilah: "Lokusi",
+        kategori: "Pragmatik",
+        pelafalan: "/lo.ku.si/",
+        definisi: "Tindakan mengucapkan suatu kalimat sesuai dengan makna harfiah kata-kata dan struktur tata bahasanya.",
+        contoh: "Kalimat 'Air di teko itu sudah mendidih' sebagai informasi faktual semata adalah tindak lokusi."
+      },
+      {
+        id: 80,
+        istilah: "Ilokusi",
+        kategori: "Pragmatik",
+        pelafalan: "/i.lo.ku.si/",
+        definisi: "Maksud atau daya tindakan yang terkandung dalam suatu tuturan, seperti menyuruh, melarang, atau menawarkan.",
+        contoh: "Tuturan 'Lantainya masih basah' bermaksud memperingatkan pendengar agar berhati-hati tidak terpeleset."
+      },
+      {
+        id: 81,
+        istilah: "Perlokusi",
+        kategori: "Pragmatik",
+        pelafalan: "/per.lo.ku.si/",
+        definisi: "Dampak atau efek nyata yang timbul pada pikiran, perasaan, atau tindakan pendengar setelah mendengar suatu tuturan.",
+        contoh: "Pendengar segera mengambil payung setelah mendengar ucapan 'Langit sudah mendung gelap' adalah efek perlokusi."
+      },
+      {
+        id: 82,
+        istilah: "Praanggapan",
+        kategori: "Pragmatik",
+        pelafalan: "/pra.ang.ga.pan/",
+        definisi: "Pengetahuan atau asumsi latar yang dianggap sudah benar dan diketahui bersama oleh penutur dan pendengar sebelum tuturan diucapkan.",
+        contoh: "Kalimat 'Kapan adikmu lulus kuliah?' memiliki praanggapan bahwa lawan bicara memang mempunyai adik yang berkuliah."
+      },
+      {
+        id: 83,
+        istilah: "Prinsip Kerja Sama",
+        kategori: "Pragmatik",
+        pelafalan: "/prin.sip ker.ja sa.ma/",
+        definisi: "Aturan komunikasi yang mengharuskan penutur dan lawan tutur memberikan kontribusi percakapan yang relevan, jujur, jelas, dan secukupnya.",
+        contoh: "Prinsip kerja sama Grice terdiri atas maksim kuantitas, kualitas, relevansi, dan cara."
+      },
+      {
+        id: 84,
+        istilah: "Maksim Kuantitas",
+        kategori: "Pragmatik",
+        pelafalan: "/mak.sim kuan.ti.tas/",
+        definisi: "Aturan percakapan yang menghendaki penutur memberikan informasi secukupnya—tidak kurang dan tidak berlebihan.",
+        contoh: "Menjawab 'Pukul dua siang' ketika ditanya jam rapat memenuhi maksim kuantitas."
+      },
+      {
+        id: 85,
+        istilah: "Maksim Kualitas",
+        kategori: "Pragmatik",
+        pelafalan: "/mak.sim kua.li.tas/",
+        definisi: "Aturan percakapan yang mewajibkan penutur menyampaikan hal yang diyakini benar dan didukung bukti memadai.",
+        contoh: "Tidak menyebarkan kabar bohong saat berdiskusi merupakan penerapan maksim kualitas."
+      },
+      {
+        id: 86,
+        istilah: "Prinsip Kesantunan",
+        kategori: "Pragmatik",
+        pelafalan: "/prin.sip ke.san.tu.nan/",
+        definisi: "Strategi berbahasa untuk meminimalkan ketidaksopanan dan menjaga keharmonisan hubungan sosial antarpeserta tutur.",
+        contoh: "Menggunakan ungkapan 'Maaf, bolehkah saya meminjam pulpen?' mencerminkan prinsip kesantunan."
+      },
+      {
+        id: 87,
+        istilah: "Konsep Muka (Face)",
+        kategori: "Pragmatik",
+        pelafalan: "/kon.sep mu.ka/",
+        definisi: "Citra diri sosial dan harga diri yang ingin dipertahankan oleh setiap individu dalam interaksi komunikasi.",
+        contoh: "Kritik yang disampaikan secara pribadi menjaga 'muka' rekan kerja agar tidak dipermalukan di depan umum."
+      },
+      {
+        id: 88,
+        istilah: "Eufemisme",
+        kategori: "Pragmatik",
+        pelafalan: "/eu.fe.mis.me/",
+        definisi: "Penghalusan ungkapan dengan mengganti kata yang dianggap kasar atau tabu menjadi kata yang lebih sopan.",
+        contoh: "Menggunakan kata 'pramuwisma' sebagai pengganti 'pembantu' atau 'wafat' untuk 'mati'."
+      },
+      {
+        id: 89,
+        istilah: "Ironi",
+        kategori: "Pragmatik",
+        pelafalan: "/i.ro.ni/",
+        definisi: "Gaya tuturan yang menyampaikan makna bertentangan dengan arti harfiah kata-katanya untuk menyindir secara halus.",
+        contoh: "Mengucapkan 'Rajin sekali kamu datang jam sepuluh!' kepada teman yang terlambat masuk kelas."
+      },
+      {
+        id: 90,
+        istilah: "Anafora",
+        kategori: "Pragmatik",
+        pelafalan: "/a.na.fo.ra/",
+        definisi: "Pengacuan kembali pada unsur atau tokoh yang telah disebutkan sebelumnya dalam wacana menggunakan pronomina.",
+        contoh: "Kata 'ia' pada kalimat 'Rina membeli buku baru. Ia langsung membacanya' merujuk kembali pada Rina."
+      },
+
+      // ==================== 91 - 106: SOSIOLINGUISTIK ====================
+      {
+        id: 91,
+        istilah: "Sosiolinguistik",
+        kategori: "Sosiolinguistik",
+        pelafalan: "/so.si.o.li.nguis.tik/",
+        definisi: "Cabang linguistik antardisiplin yang mengkaji hubungan antara variasi bahasa dan faktor sosial kemasyarakatan.",
+        contoh: "Sosiolinguistik meneliti bagaimana usia, status sosial, dan situasi memengaruhi pilihan kata seseorang."
+      },
+      {
+        id: 92,
+        istilah: "Diglosia",
+        kategori: "Sosiolinguistik",
+        pelafalan: "/di.glo.si.a/",
+        definisi: "Situasi kebahasaan stabil dalam masyarakat yang membedakan secara tegas ragam bahasa tinggi (resmi) dan ragam rendah (santai).",
+        contoh: "Penggunaan bahasa Indonesia baku dalam pidato kenegaraan dan ragam dialek lokal di pasar mencerminkan diglosia."
+      },
+      {
+        id: 93,
+        istilah: "Idiolek",
+        kategori: "Sosiolinguistik",
+        pelafalan: "/i.di.o.lek/",
+        definisi: "Keseluruhan ciri khas berbahasa yang dimiliki oleh seorang individu secara unik, meliputi warna suara, pilihan kata, dan gaya kalimat.",
+        contoh: "Kita dapat mengenali suara sahabat melalui telepon berkat ciri idioleknya yang khas."
+      },
+      {
+        id: 94,
+        istilah: "Sosiolek",
+        kategori: "Sosiolinguistik",
+        pelafalan: "/so.si.o.lek/",
+        definisi: "Variasi bahasa yang berkaitan dengan status, golongan, profesi, atau kelas sosial para penuturnya.",
+        contoh: "Perbedaan kosakata yang digunakan kelompok remaja perkotaan dengan kelompok akademisi merupakan contoh sosiolek."
+      },
+      {
+        id: 95,
+        istilah: "Dialek",
+        kategori: "Sosiolinguistik",
+        pelafalan: "/di.a.lek/",
+        definisi: "Variasi bahasa dari sekelompok penutur yang berbeda berdasarkan wilayah geografis tertentu, tetapi masih saling dipahami.",
+        contoh: "Bahasa Jawa dialek Banyumasan (Ngapak) dan dialek Surakarta adalah dua dialek dari bahasa yang sama."
+      },
+      {
+        id: 96,
+        istilah: "Register",
+        kategori: "Sosiolinguistik",
+        pelafalan: "/re.gis.ter/",
+        definisi: "Variasi bahasa yang digunakan berdasarkan bidang kegiatan, topik pembicaraan, atau situasi pemakaian tertentu.",
+        contoh: "Bahasa hukum dalam surat perjanjian dan bahasa jurnalistik dalam berita memiliki register yang berbeda."
+      },
+      {
+        id: 97,
+        istilah: "Jargon",
+        kategori: "Sosiolinguistik",
+        pelafalan: "/jar.gon/",
+        definisi: "Kosakata teknis khusus yang digunakan oleh kelompok profesi atau komunitas keahlian tertentu dan tidak bersifat rahasia.",
+        contoh: "Istilah 'anamnesis' dan 'prognosis' merupakan jargon dalam bidang kedokteran."
+      },
+      {
+        id: 98,
+        istilah: "Slang",
+        kategori: "Sosiolinguistik",
+        pelafalan: "/slang/",
+        definisi: "Variasi bahasa tidak baku yang bersifat musiman, kreatif, dan populer di kalangan kelompok sosial tertentu seperti anak muda.",
+        contoh: "Kata 'baper', 'mager', dan 'gabut' dalam percakapan santai remaja Indonesia termasuk kosakata slang."
+      },
+      {
+        id: 99,
+        istilah: "Argot",
+        kategori: "Sosiolinguistik",
+        pelafalan: "/ar.got/",
+        definisi: "Variasi bahasa rahasia yang sengaja diciptakan oleh kelompok tertutup tertentu agar pembicaraan mereka tidak dipahami orang luar.",
+        contoh: "Sandi bahasa khusus yang hanya dimengerti oleh anggota komplotan tertentu disebut argot."
+      },
+      {
+        id: 100,
+        istilah: "Lingua Franca",
+        kategori: "Sosiolinguistik",
+        pelafalan: "/li.ngu.a fran.ka/",
+        definisi: "Bahasa perantara yang digunakan untuk berkomunikasi oleh penutur yang memiliki bahasa ibu berbeda-beda.",
+        contoh: "Bahasa Melayu telah berfungsi sebagai lingua franca di kepulauan Nusantara sejak berabad-abad silam."
+      },
+      {
+        id: 101,
+        istilah: "Pijin",
+        kategori: "Sosiolinguistik",
+        pelafalan: "/pi.jin/",
+        definisi: "Bahasa kontak sederhana dengan tata bahasa terbatas yang lahir dari interaksi antarkelompok tanpa bahasa bersama dan belum memiliki penutur asli.",
+        contoh: "Bahasa pijin sering terbentuk di pelabuhan perdagangan internasional untuk transaksi praktis."
+      },
+      {
+        id: 102,
+        istilah: "Kreol",
+        kategori: "Sosiolinguistik",
+        pelafalan: "/kre.ol/",
+        definisi: "Bahasa pijin yang telah berkembang sistem tata bahasanya dan diwariskan sebagai bahasa ibu bagi generasi berikutnya.",
+        contoh: "Bahasa Betawi dan Melayu Manado secara historis berkembang melalui proses kreolisasi."
+      },
+      {
+        id: 103,
+        istilah: "Bilingualisme",
+        kategori: "Sosiolinguistik",
+        pelafalan: "/bi.li.ngu.a.lis.me/",
+        definisi: "Kemampuan atau kebiasaan seseorang maupun masyarakat dalam menggunakan dua bahasa secara bergantian.",
+        contoh: "Sebagian besar masyarakat Indonesia menerapkan bilingualisme dengan menguasai bahasa daerah dan bahasa Indonesia."
+      },
+      {
+        id: 104,
+        istilah: "Alih Kode",
+        kategori: "Sosiolinguistik",
+        pelafalan: "/a.lih ko.de/",
+        definisi: "Perpindahan pemakaian dari satu bahasa atau ragam bahasa ke bahasa lain secara sadar karena perubahan situasi atau lawan bicara.",
+        contoh: "Seorang dosen beralih dari bahasa daerah ke bahasa Indonesia formal saat kuliah dimulai."
+      },
+      {
+        id: 105,
+        istilah: "Campur Kode",
+        kategori: "Sosiolinguistik",
+        pelafalan: "/cam.pur ko.de/",
+        definisi: "Penyisipan unsur kata atau frasa dari bahasa lain ke dalam struktur kalimat bahasa utama yang sedang digunakan.",
+        contoh: "Kalimat 'Deadline tugasnya besok pagi, jadi kita harus fokus' menunjukkan campur kode Indonesia–Inggris."
+      },
+      {
+        id: 106,
+        istilah: "Interferensi",
+        kategori: "Sosiolinguistik",
+        pelafalan: "/in.ter.fe.ren.si/",
+        definisi: "Masuknya unsur bunyi, tata bahasa, atau kosakata bahasa pertama ke dalam penggunaan bahasa kedua sehingga menyimpang dari kaidah.",
+        contoh: "Penggunaan akhiran '-in' seperti pada 'ambilin' dalam situasi resmi merupakan interferensi dialek Jakarta."
+      },
+
+      // ==================== 107 - 118: PSIKOLINGUISTIK ====================
+      {
+        id: 107,
+        istilah: "Psikolinguistik",
+        kategori: "Psikolinguistik",
+        pelafalan: "/psi.ko.li.nguis.tik/",
+        definisi: "Ilmu gabungan psikologi dan linguistik yang meneliti proses mental manusia dalam memahami, menghasilkan, dan memperoleh bahasa.",
+        contoh: "Psikolinguistik mempelajari bagaimana otak memproses kalimat kompleks dalam hitungan milidetik."
+      },
+      {
+        id: 108,
+        istilah: "Afasia",
+        kategori: "Psikolinguistik",
+        pelafalan: "/a.fa.si.a/",
+        definisi: "Gangguan kemampuan berbahasa (berbicara, memahami, membaca, atau menulis) akibat kerusakan pada bagian tertentu di otak.",
+        contoh: "Pasien stroke yang mengalami kerusakan di area Broca sering mengalami afasia ekspresif sehingga sulit merangkai kalimat."
+      },
+      {
+        id: 109,
+        istilah: "Pemerolehan Bahasa",
+        kategori: "Psikolinguistik",
+        pelafalan: "/pe.me.ro.leh.an ba.ha.sa/",
+        definisi: "Proses bawah sadar dan alami yang dialami anak-anak saat menguasai bahasa pertamanya melalui interaksi lingkungan.",
+        contoh: "Bayi mengalami tahapan pemerolehan bahasa mulai dari celoteh (babbling), tahap satu kata, hingga kalimat lengkap."
+      },
+      {
+        id: 110,
+        istilah: "Periode Kritis",
+        kategori: "Psikolinguistik",
+        pelafalan: "/pe.ri.o.de kri.tis/",
+        definisi: "Rentang usia biologis ideal sejak lahir hingga masa pubertas ketika otak manusia paling peka untuk menguasai bahasa secara alami.",
+        contoh: "Hipotesis periode kritis menjelaskan mengapa anak-anak lebih mudah menguasai aksen bahasa kedua seperti penutur asli."
+      },
+      {
+        id: 111,
+        istilah: "Piranti Pemerolehan Bahasa",
+        kategori: "Psikolinguistik",
+        pelafalan: "/pi.ran.ti pe.me.ro.leh.an ba.ha.sa/",
+        definisi: "Kapasitas bawaan biologis dalam otak manusia (Language Acquisition Device) yang memungkinkan anak menyusun tata bahasa secara alami.",
+        contoh: "Teori Noam Chomsky menyebut piranti bawaan ini membantu anak memahami pola kalimat meski input bahasanya terbatas."
+      },
+      {
+        id: 112,
+        istilah: "Leksikon Mental",
+        kategori: "Psikolinguistik",
+        pelafalan: "/lek.si.kon men.tal/",
+        definisi: "Kamus internal yang tersimpan di dalam ingatan jangka panjang manusia, berisi informasi bunyi, ejaan, dan makna kata.",
+        contoh: "Saat melihat gambar apel, otak mengakses leksikon mental untuk menemukan kata 'apel' dalam sekejap."
+      },
+      {
+        id: 113,
+        istilah: "Kilas Lidah (Slip of the Tongue)",
+        kategori: "Psikolinguistik",
+        pelafalan: "/ki.las li.dah/",
+        definisi: "Kekeliruan pengucapan yang tidak disengaja saat berbicara karena gangguan perencanaan bunyi atau kata di otak.",
+        contoh: "Mengucapkan 'pisang goreng' menjadi 'gisang poreng' secara tidak sengaja adalah contoh kilas lidah."
+      },
+      {
+        id: 114,
+        istilah: "Fenomena Ujung Lidah",
+        kategori: "Psikolinguistik",
+        pelafalan: "/fe.no.me.na u.jung li.dah/",
+        definisi: "Kondisi psikologis ketika seseorang yakin mengetahui suatu kata dan ciri bunyinya, tetapi gagal mengingat bentuk utuhnya sesaat.",
+        contoh: "Saat seseorang berkata 'Namanya diawali huruf S, sudah di ujung lidah tapi lupa!', ia mengalami fenomena ujung lidah."
+      },
+      {
+        id: 115,
+        istilah: "Priming Semantik",
+        kategori: "Psikolinguistik",
+        pelafalan: "/prai.ming se.man.tik/",
+        definisi: "Percepatan otak dalam mengenali sebuah kata setelah sebelumnya terpapar kata lain yang memiliki hubungan makna dekat.",
+        contoh: "Seseorang lebih cepat mengenali kata 'perawat' setelah baru saja membaca kata 'dokter'."
+      },
+      {
+        id: 116,
+        istilah: "Bicara Telegrafis",
+        kategori: "Psikolinguistik",
+        pelafalan: "/bi.ca.ra te.le.gra.fis/",
+        definisi: "Tahap perkembangan bahasa anak usia sekitar dua tahun yang menyusun kalimat ringkas hanya dari kata-kata inti tanpa imbuhan.",
+        contoh: "Ucapan balita seperti 'Adik mau susu' atau 'Mama pergi kantor' mencerminkan bicara telegrafis."
+      },
+      {
+        id: 117,
+        istilah: "Area Broca",
+        kategori: "Psikolinguistik",
+        pelafalan: "/a.re.a bro.ka/",
+        definisi: "Wilayah pada lobus frontal belahan otak kiri yang berperan utama dalam produksi ujaran dan penyusunan tata bahasa.",
+        contoh: "Stimulasi pada area Broca aktif saat seseorang menyusun struktur kalimat sebelum mengucapkannya."
+      },
+      {
+        id: 118,
+        istilah: "Area Wernicke",
+        kategori: "Psikolinguistik",
+        pelafalan: "/a.re.a wer.ni.ke/",
+        definisi: "Wilayah pada lobus temporal otak kiri yang bertanggung jawab terhadap pemahaman bahasa lisan maupun tulisan.",
+        contoh: "Area Wernicke membantu kita memahami arti setiap kata yang diucapkan oleh lawan bicara."
+      },
+
+      // ==================== 119 - 130: LINGUISTIK HISTORIS ====================
+      {
+        id: 119,
+        istilah: "Etimologi",
+        kategori: "Linguistik Historis",
+        pelafalan: "/e.ti.mo.lo.gi/",
+        definisi: "Cabang ilmu linguistik yang menelusuri asal-usul, sejarah bentuk, dan perkembangan makna kata dari masa ke masa.",
+        contoh: "Secara etimologi, kata 'jendela' dalam bahasa Indonesia berasal dari serapan bahasa Portugis 'janela'."
+      },
+      {
+        id: 120,
+        istilah: "Linguistik Historis",
+        kategori: "Linguistik Historis",
+        pelafalan: "/li.nguis.tik his.to.ris/",
+        definisi: "Kajian bahasa secara diakronis yang meneliti perubahan bahasa dari waktu ke waktu serta hubungan kekerabatan antarbahasa.",
+        contoh: "Linguistik historis membuktikan bahwa bahasa Indonesia, Tagalog, dan Malagasi berasal dari satu rumpun yang sama."
+      },
+      {
+        id: 121,
+        istilah: "Rumpun Bahasa",
+        kategori: "Linguistik Historis",
+        pelafalan: "/rum.pun ba.ha.sa/",
+        definisi: "Sekelompok bahasa yang memiliki hubungan kekerabatan genetis karena diturunkan dari satu bahasa purba (protobahasa) yang sama.",
+        contoh: "Bahasa Indonesia, Jawa, Sunda, dan Bali tergabung dalam rumpun bahasa Austronesia."
+      },
+      {
+        id: 122,
+        istilah: "Protobahasa",
+        kategori: "Linguistik Historis",
+        pelafalan: "/pro.to.ba.ha.sa/",
+        definisi: "Bahasa purba hasil rekonstruksi ilmiah yang menjadi leluhur bersama bagi sekelompok bahasa berkerabat.",
+        contoh: "Proto-Austronesia merupakan protobahasa yang menurunkan ratusan bahasa daerah di Nusantara dan Pasifik."
+      },
+      {
+        id: 123,
+        istilah: "Kata Kerabat (Kognat)",
+        kategori: "Linguistik Historis",
+        pelafalan: "/ka.ta ke.ra.bat/",
+        definisi: "Kata-kata pada bahasa berbeda yang memiliki kemiripan bentuk dan makna karena diwariskan dari leluhur bahasa yang sama.",
+        contoh: "Kata 'mata' (Indonesia), 'mata' (Tagalog), dan 'maso' (Malagasi) merupakan kata kerabat."
+      },
+      {
+        id: 124,
+        istilah: "Kata Serapan",
+        kategori: "Linguistik Historis",
+        pelafalan: "/ka.ta se.rap.an/",
+        definisi: "Kata yang diadopsi dari bahasa asing atau bahasa daerah ke dalam kosakata suatu bahasa melalui kontak budaya.",
+        contoh: "Kata 'kertas' (dari Arab), 'kantor' (dari Belanda), dan 'guru' (dari Sanskerta) adalah kata serapan."
+      },
+      {
+        id: 125,
+        istilah: "Rekonstruksi Komparatif",
+        kategori: "Linguistik Historis",
+        pelafalan: "/re.kon.struk.si kom.pa.ra.tif/",
+        definisi: "Metode membandingkan kata-kata kerabat dari berbagai bahasa untuk merekonstruksi bentuk bunyi bahasa purbanya.",
+        contoh: "Melalui rekonstruksi komparatif, ahli bahasa memetakan perubahan bunyi *R menjadi /r/ atau /h/ di bahasa Nusantara."
+      },
+      {
+        id: 126,
+        istilah: "Pergeseran Bahasa",
+        kategori: "Linguistik Historis",
+        pelafalan: "/per.ge.ser.an ba.ha.sa/",
+        definisi: "Fenomena ketika suatu komunitas penutur secara bertahap meninggalkan bahasa leluhurnya dan beralih menggunakan bahasa lain.",
+        contoh: "Pergeseran bahasa terjadi jika generasi muda di suatu daerah tidak lagi menggunakan bahasa ibunya di rumah."
+      },
+      {
+        id: 127,
+        istilah: "Kepunahan Bahasa",
+        kategori: "Linguistik Historis",
+        pelafalan: "/ke.pu.nah.an ba.ha.sa/",
+        definisi: "Hilangnya suatu bahasa karena seluruh penutur aslinya telah tiada dan tidak ada lagi generasi penerus yang menggunakannya.",
+        contoh: "Dokumentasi kamus dan cerita rakyat dilakukan untuk mencegah kepunahan bahasa-bahasa daerah terancam."
+      },
+      {
+        id: 128,
+        istilah: "Filologi",
+        kategori: "Linguistik Historis",
+        pelafalan: "/fi.lo.lo.gi/",
+        definisi: "Ilmu yang mengkaji naskah-naskah kuno tertulis untuk memahami bahasa, sejarah, dan kebudayaan masa lampau.",
+        contoh: "Kajian filologi terhadap naskah Hikayat Hang Tuah mengungkap struktur bahasa Melayu klasik."
+      },
+      {
+        id: 129,
+        istilah: "Paleografi",
+        kategori: "Linguistik Historis",
+        pelafalan: "/pa.le.o.gra.fi/",
+        definisi: "Ilmu yang mempelajari bentuk tulisan dan aksara kuno pada prasasti, lontar, atau manuskrip sejarah.",
+        contoh: "Paleografi membantu membaca aksara Pallawa pada Prasasti Yupa dari abad ke-4 Masehi."
+      },
+      {
+        id: 130,
+        istilah: "Leksikostatistik",
+        kategori: "Linguistik Historis",
+        pelafalan: "/lek.si.ko.sta.tis.tik/",
+        definisi: "Teknik penghitungan persentase kemiripan kosakata dasar dua bahasa untuk memperkirakan tingkat kekerabatan dan usia perpisahannya.",
+        contoh: "Leksikostatistik menggunakan daftar 100 atau 200 kosakata dasar Swadesh seperti 'air', 'api', 'mata', dan 'tangan'."
+      }
+    ];
+
+    // =========================================================================
+    // APPLICATION STATE & DOM REFERENCES
+    // =========================================================================
+    const CATEGORIES = [
+      "Semua",
+      "Fonologi",
+      "Morfologi",
+      "Sintaksis",
+      "Semantik",
+      "Pragmatik",
+      "Sosiolinguistik",
+      "Psikolinguistik",
+      "Linguistik Historis"
+    ];
+
+    const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+
+    const state = {
+      mode: "dict",
+      search: "",
+      category: "Semua",
+      letter: "Semua",
+      wotdIndex: 0,
+      activeTerm: null,
+      tipCounter: 0,
+      quiz: {
+        category: "Semua",
+        questions: [],
+        currentIndex: 0,
+        score: 0,
+        streak: 0,
+        bestStreak: 0,
+        answered: false,
+        missed: [],
+        finished: false
+      }
+    };
+
+    const el = {
+      tabDictBtn: document.getElementById("tabDictBtn"),
+      tabQuizBtn: document.getElementById("tabQuizBtn"),
+      dictViewPanel: document.getElementById("dictViewPanel"),
+      quizViewPanel: document.getElementById("quizViewPanel"),
+      quizCategoryList: document.getElementById("quizCategoryList"),
+      quizRestartBtn: document.getElementById("quizRestartBtn"),
+      quizProgressText: document.getElementById("quizProgressText"),
+      quizScoreText: document.getElementById("quizScoreText"),
+      quizStreakText: document.getElementById("quizStreakText"),
+      quizProgressFill: document.getElementById("quizProgressFill"),
+      quizActiveArea: document.getElementById("quizActiveArea"),
+      lingguMascotBtn: document.getElementById("lingguMascotBtn"),
+      lingguSpeechText: document.getElementById("lingguSpeechText"),
+      lingguMouth: document.getElementById("lingguMouth"),
+      headerSurpriseBtn: document.getElementById("headerSurpriseBtn"),
+      wotdBranch: document.getElementById("wotdBranch"),
+      wotdTerm: document.getElementById("wotdTerm"),
+      wotdPhonetic: document.getElementById("wotdPhonetic"),
+      wotdDef: document.getElementById("wotdDef"),
+      wotdOpenBtn: document.getElementById("wotdOpenBtn"),
+      wotdCycleBtn: document.getElementById("wotdCycleBtn"),
+      searchInput: document.getElementById("searchInput"),
+      searchClearBtn: document.getElementById("searchClearBtn"),
+      resultCountBadge: document.getElementById("resultCountBadge"),
+      categoryList: document.getElementById("categoryList"),
+      alphaStrip: document.getElementById("alphaStrip"),
+      termsGrid: document.getElementById("termsGrid"),
+      modalOverlay: document.getElementById("modalOverlay"),
+      modalCloseBtn: document.getElementById("modalCloseBtn"),
+      modalEntryId: document.getElementById("modalEntryId"),
+      modalTitle: document.getElementById("modalTitle"),
+      modalPhonetic: document.getElementById("modalPhonetic"),
+      modalBranch: document.getElementById("modalBranch"),
+      modalDefinition: document.getElementById("modalDefinition"),
+      modalExample: document.getElementById("modalExample"),
+      modalCopyBtn: document.getElementById("modalCopyBtn"),
+      modalCopyText: document.getElementById("modalCopyText"),
+      modalRandomBtn: document.getElementById("modalRandomBtn")
+    };
+
+    const LINGGU_TIPS = [
+      "Tahukah kamu? Kata <strong>'apel'</strong> bisa dibaca /a.pəl/ (buah) atau /a.pel/ (upacara). Itu disebut <strong>Homograf</strong>!",
+      "Di Kuis Benar/Salah, kamu bisa memakai tombol keyboard <strong>B</strong> untuk Benar dan <strong>S</strong> untuk Salah!",
+      "<strong>Diglosia</strong> terjadi saat masyarakat memakai ragam bahasa resmi di kantor dan dialek santai di rumah.",
+      "<strong>Deiksis</strong> seperti kata 'saya' dan 'besok' berubah rujukannya tergantung siapa yang berbicara dan kapan!",
+      "<strong>Afasia</strong> adalah gangguan berbahasa akibat cedera pada area otak seperti Area Broca atau Wernicke."
+    ];
+
+    // =========================================================================
+    // HELPER & MASCOT ANIMATION FUNCTIONS
+    // =========================================================================
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function highlightMatch(text, query) {
+      const safeText = escapeHTML(text);
+      const q = query.trim();
+      if (!q) return safeText;
+      const escapedQuery = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const regex = new RegExp(`(${escapedQuery})`, "gi");
+      return safeText.replace(regex, '<mark class="hl">$1</mark>');
+    }
+
+    let lingguAnimTimer = null;
+    function lingguReact(htmlMessage, animType = "nod", mouthType = "smile") {
+      if (el.lingguSpeechText) {
+        el.lingguSpeechText.innerHTML = htmlMessage;
+      }
+      if (el.lingguMouth) {
+        el.lingguMouth.setAttribute(
+          "d",
+          mouthType === "wow" ? "M65 53 Q70 59 75 53 Q70 47 65 53" : "M62 51 Q70 58 78 51"
+        );
+      }
+      if (el.lingguMascotBtn) {
+        el.lingguMascotBtn.classList.remove("is-jumping", "is-nodding");
+        void el.lingguMascotBtn.offsetWidth;
+        el.lingguMascotBtn.classList.add(animType === "jump" ? "is-jumping" : "is-nodding");
+        clearTimeout(lingguAnimTimer);
+        lingguAnimTimer = setTimeout(() => {
+          el.lingguMascotBtn.classList.remove("is-jumping", "is-nodding");
+        }, 550);
+      }
+    }
+
+    // =========================================================================
+    // WORD OF THE DAY & DICTIONARY FILTERING / RENDERING
+    // =========================================================================
+    function initWordOfTheDay() {
+      const daySeed = Math.floor(Date.now() / 86400000);
+      state.wotdIndex = daySeed % LINGUISTIC_TERMS.length;
+      renderWordOfTheDay();
+    }
+
+    function renderWordOfTheDay() {
+      const term = LINGUISTIC_TERMS[state.wotdIndex];
+      el.wotdBranch.textContent = term.kategori;
+      el.wotdTerm.textContent = term.istilah;
+      el.wotdPhonetic.textContent = term.pelafalan;
+      el.wotdDef.textContent = term.definisi;
+    }
+
+    function renderCategoryPills() {
+      el.categoryList.innerHTML = "";
+      CATEGORIES.forEach((cat) => {
+        const count = cat === "Semua"
+          ? LINGUISTIC_TERMS.length
+          : LINGUISTIC_TERMS.filter(t => t.kategori === cat).length;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `pill ${state.category === cat ? "active" : ""}`;
+        btn.textContent = `${cat} (${count})`;
+        btn.addEventListener("click", () => {
+          state.category = cat;
+          renderCategoryPills();
+          renderAlphabetStrip();
+          renderTermsGrid();
+          lingguReact(`Menampilkan cabang <strong>${cat}</strong> (${count} istilah)!`, "nod");
+        });
+        el.categoryList.appendChild(btn);
+      });
+    }
+
+    function renderAlphabetStrip() {
+      el.alphaStrip.innerHTML = "";
+
+      const baseTerms = state.category === "Semua"
+        ? LINGUISTIC_TERMS
+        : LINGUISTIC_TERMS.filter(t => t.kategori === state.category);
+      const availableLetters = new Set(baseTerms.map(t => t.istilah.charAt(0).toUpperCase()));
+
+      const allBtn = document.createElement("button");
+      allBtn.type = "button";
+      allBtn.className = `pill alpha-btn ${state.letter === "Semua" ? "active" : ""}`;
+      allBtn.textContent = "Semua";
+      allBtn.addEventListener("click", () => {
+        state.letter = "Semua";
+        renderAlphabetStrip();
+        renderTermsGrid();
+      });
+      el.alphaStrip.appendChild(allBtn);
+
+      ALPHABET.forEach((char) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `pill alpha-btn ${state.letter === char ? "active" : ""}`;
+        btn.textContent = char;
+        btn.disabled = !availableLetters.has(char);
+        btn.addEventListener("click", () => {
+          state.letter = char;
+          renderAlphabetStrip();
+          renderTermsGrid();
+          lingguReact(`Menyaring istilah berawalan huruf <strong>${char}</strong>!`, "nod");
+        });
+        el.alphaStrip.appendChild(btn);
+      });
+    }
+
+    function getFilteredTerms() {
+      const q = state.search.trim().toLowerCase();
+      return LINGUISTIC_TERMS.filter((item) => {
+        const matchCat = state.category === "Semua" || item.kategori === state.category;
+        const matchLetter = state.letter === "Semua" || item.istilah.charAt(0).toUpperCase() === state.letter;
+        const matchSearch = !q ||
+          item.istilah.toLowerCase().includes(q) ||
+          item.definisi.toLowerCase().includes(q) ||
+          item.kategori.toLowerCase().includes(q);
+        return matchCat && matchLetter && matchSearch;
+      });
+    }
+
+    function attachCard3DTilt(card) {
+      card.addEventListener("mousemove", (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const rotateX = ((y - rect.height / 2) / (rect.height / 2)) * -5;
+        const rotateY = ((x - rect.width / 2) / (rect.width / 2)) * 5;
+        card.style.transform = `perspective(900px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-2px)`;
+      });
+      card.addEventListener("mouseleave", () => {
+        card.style.transform = "";
+      });
+    }
+
+    function renderTermsGrid() {
+      const list = getFilteredTerms();
+      el.resultCountBadge.textContent = `Menampilkan ${list.length} dari ${LINGUISTIC_TERMS.length} istilah`;
+      el.termsGrid.innerHTML = "";
+
+      if (list.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-box";
+        empty.innerHTML = `
+          <h3>Istilah Tidak Ditemukan</h3>
+          <p>Tidak ada entri yang cocok dengan kombinasi pencarian atau filter saat ini.</p>
+          <button type="button" class="btn" id="resetFiltersBtn">↻ Reset Semua Filter</button>
+        `;
+        el.termsGrid.appendChild(empty);
+        document.getElementById("resetFiltersBtn").addEventListener("click", () => {
+          state.search = "";
+          state.category = "Semua";
+          state.letter = "Semua";
+          el.searchInput.value = "";
+          el.searchClearBtn.classList.remove("show");
+          renderCategoryPills();
+          renderAlphabetStrip();
+          renderTermsGrid();
+          lingguReact("Semua filter telah direset! Menampilkan seluruh 130 istilah.", "jump");
+        });
+        return;
+      }
+
+      list.forEach((item) => {
+        const card = document.createElement("article");
+        card.className = "term-card";
+        card.tabIndex = 0;
+        card.setAttribute("role", "button");
+        card.setAttribute("aria-label", `Buka detail istilah ${item.istilah}`);
+
+        card.innerHTML = `
+          <div>
+            <div class="card-top">
+              <span class="card-branch">${escapeHTML(item.kategori)}</span>
+              <span class="card-num">#${String(item.id).padStart(3, "0")}</span>
+            </div>
+            <h3 class="card-title">${highlightMatch(item.istilah, state.search)}</h3>
+            <div class="card-phonetic">${escapeHTML(item.pelafalan)}</div>
+            <p class="card-excerpt">${highlightMatch(item.definisi, state.search)}</p>
+          </div>
+          <div class="card-bottom">
+            <span>Baca definisi & contoh</span>
+            <span class="card-arrow">→</span>
+          </div>
+        `;
+
+        attachCard3DTilt(card);
+        card.addEventListener("click", () => openModal(item));
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openModal(item);
+          }
+        });
+
+        el.termsGrid.appendChild(card);
+      });
+    }
+
+    function openModal(term) {
+      state.activeTerm = term;
+      el.modalEntryId.textContent = `#${String(term.id).padStart(3, "0")}`;
+      el.modalTitle.textContent = term.istilah;
+      el.modalPhonetic.textContent = term.pelafalan;
+      el.modalBranch.textContent = term.kategori;
+      el.modalDefinition.textContent = term.definisi;
+      el.modalExample.textContent = term.contoh;
+      el.modalCopyText.textContent = "📋 Salin Definisi";
+
+      el.modalOverlay.classList.add("open");
+      document.body.style.overflow = "hidden";
+      lingguReact(`Membuka detail istilah <strong>${escapeHTML(term.istilah)}</strong> (${escapeHTML(term.kategori)})!`, "jump", "wow");
+    }
+
+    function closeModal() {
+      el.modalOverlay.classList.remove("open");
+      document.body.style.overflow = "";
+    }
+
+    // =========================================================================
+    // MODE NAVIGATION & TRUE/FALSE QUIZ ENGINE
+    // =========================================================================
+    function switchMode(newMode) {
+      state.mode = newMode;
+      const isDict = newMode === "dict";
+
+      el.tabDictBtn.classList.toggle("active", isDict);
+      el.tabDictBtn.setAttribute("aria-selected", String(isDict));
+      el.tabQuizBtn.classList.toggle("active", !isDict);
+      el.tabQuizBtn.setAttribute("aria-selected", String(!isDict));
+
+      el.dictViewPanel.classList.toggle("hidden", !isDict);
+      el.quizViewPanel.classList.toggle("hidden", isDict);
+
+      if (isDict) {
+        lingguReact("Kembali ke <strong>Kamus 130 Istilah</strong>! Silakan cari atau jelajahi kartu.", "nod");
+      } else {
+        if (state.quiz.questions.length === 0) {
+          startNewQuizRound();
+        } else {
+          lingguReact("Mode <strong>Kuis Benar/Salah</strong> aktif! Gunakan tombol atau keyboard (B / S).", "jump", "wow");
+        }
+      }
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function renderQuizCategoryPills() {
+      el.quizCategoryList.innerHTML = "";
+      CATEGORIES.forEach((cat) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `pill ${state.quiz.category === cat ? "active" : ""}`;
+        btn.textContent = cat === "Semua" ? "Semua Cabang (130)" : cat;
+        btn.addEventListener("click", () => {
+          state.quiz.category = cat;
+          renderQuizCategoryPills();
+          startNewQuizRound();
+        });
+        el.quizCategoryList.appendChild(btn);
+      });
+    }
+
+    function startNewQuizRound() {
+      const pool = state.quiz.category === "Semua"
+        ? LINGUISTIC_TERMS
+        : LINGUISTIC_TERMS.filter(t => t.kategori === state.quiz.category);
+
+      const selectedTerms = shuffleArray(pool).slice(0, 10);
+
+      const questions = selectedTerms.map((term) => {
+        const isTrueStatement = Math.random() < 0.5;
+        let shownDefinition = term.definisi;
+        let decoyTerm = null;
+
+        if (!isTrueStatement) {
+          const sameBranchOthers = LINGUISTIC_TERMS.filter(
+            other => other.id !== term.id && other.kategori === term.kategori
+          );
+          const candidatePool = sameBranchOthers.length >= 3
+            ? sameBranchOthers
+            : LINGUISTIC_TERMS.filter(other => other.id !== term.id);
+
+          decoyTerm = candidatePool[Math.floor(Math.random() * candidatePool.length)];
+          shownDefinition = decoyTerm.definisi;
+        }
+
+        return {
+          term,
+          isTrue: isTrueStatement,
+          shownDefinition,
+          decoyTerm
+        };
+      });
+
+      state.quiz.questions = questions;
+      state.quiz.currentIndex = 0;
+      state.quiz.score = 0;
+      state.quiz.streak = 0;
+      state.quiz.bestStreak = 0;
+      state.quiz.answered = false;
+      state.quiz.missed = [];
+      state.quiz.finished = false;
+
+      renderQuizQuestion();
+      lingguReact(
+        `Ronde kuis dimulai (${state.quiz.category})! Tentukan apakah pernyataan definisi di bawah <strong>BENAR</strong> atau <strong>SALAH</strong>!`,
+        "jump",
+        "wow"
+      );
+    }
+
+    function updateQuizStatsUI() {
+      const total = state.quiz.questions.length;
+      const currentNum = state.quiz.finished
+        ? total
+        : Math.min(state.quiz.currentIndex + 1, total);
+
+      el.quizProgressText.textContent = `${currentNum} / ${total}`;
+      el.quizScoreText.textContent = String(state.quiz.score);
+      el.quizStreakText.textContent = String(state.quiz.streak);
+
+      const progressPct = state.quiz.finished
+        ? 100
+        : ((state.quiz.currentIndex + (state.quiz.answered ? 1 : 0)) / total) * 100;
+      el.quizProgressFill.style.width = `${Math.max(8, progressPct)}%`;
+    }
+
+    function renderQuizQuestion() {
+      updateQuizStatsUI();
+
+      if (state.quiz.finished) {
+        renderQuizSummary();
+        return;
+      }
+
+      const q = state.quiz.questions[state.quiz.currentIndex];
+      const total = state.quiz.questions.length;
+
+      el.quizActiveArea.innerHTML = `
+        <article class="quiz-card">
+          <div class="quiz-card-meta">
+            <span class="card-branch">${escapeHTML(q.term.kategori)}</span>
+            <span class="card-num">Soal ${state.quiz.currentIndex + 1} dari ${total} • Entri #${String(q.term.id).padStart(3, "0")}</span>
+          </div>
+
+          <div class="quiz-term-banner">
+            <span class="quiz-prompt-tag">Istilah Linguistik:</span>
+            <h3 class="quiz-term-heading">${escapeHTML(q.term.istilah)}</h3>
+            <span class="quiz-term-phonetic">${escapeHTML(q.term.pelafalan)}</span>
+          </div>
+
+          <div class="quiz-statement-box">
+            <div class="quiz-statement-label">Pernyataan Definisi yang Diuji:</div>
+            <p class="quiz-statement-text">"${escapeHTML(q.shownDefinition)}"</p>
+          </div>
+
+          <div class="quiz-actions-grid">
+            <button type="button" class="btn-tf btn-tf--true" id="btnAnswerTrue">
+              <span>✔ BENAR</span>
+              <span class="btn-tf-sub">Tombol B / ←</span>
+            </button>
+            <button type="button" class="btn-tf btn-tf--false" id="btnAnswerFalse">
+              <span>✖ SALAH</span>
+              <span class="btn-tf-sub">Tombol S / →</span>
+            </button>
+          </div>
+
+          <div class="quiz-feedback" id="quizFeedbackBox">
+            <div class="feedback-title" id="quizFeedbackTitle"></div>
+            <p class="feedback-detail" id="quizFeedbackDetail"></p>
+            <div class="feedback-example" id="quizFeedbackExample"></div>
+            <button type="button" class="btn" id="quizNextBtn" style="margin-top: 4px;">
+              ${state.quiz.currentIndex + 1 < total ? "Soal Berikutnya →" : "Lihat Ringkasan Hasil 🏆"}
+            </button>
+          </div>
+        </article>
+      `;
+
+      document.getElementById("btnAnswerTrue").addEventListener("click", () => handleQuizAnswer(true));
+      document.getElementById("btnAnswerFalse").addEventListener("click", () => handleQuizAnswer(false));
+    }
+
+    function handleQuizAnswer(userSaysTrue) {
+      if (state.quiz.answered || state.quiz.finished) return;
+      state.quiz.answered = true;
+
+      const q = state.quiz.questions[state.quiz.currentIndex];
+      const isCorrect = userSaysTrue === q.isTrue;
+
+      const btnTrue = document.getElementById("btnAnswerTrue");
+      const btnFalse = document.getElementById("btnAnswerFalse");
+      btnTrue.disabled = true;
+      btnFalse.disabled = true;
+
+      const feedbackBox = document.getElementById("quizFeedbackBox");
+      const feedbackTitle = document.getElementById("quizFeedbackTitle");
+      const feedbackDetail = document.getElementById("quizFeedbackDetail");
+      const feedbackExample = document.getElementById("quizFeedbackExample");
+
+      if (isCorrect) {
+        state.quiz.score += 1;
+        state.quiz.streak += 1;
+        if (state.quiz.streak > state.quiz.bestStreak) {
+          state.quiz.bestStreak = state.quiz.streak;
+        }
+        feedbackBox.classList.add("show", "correct");
+        feedbackTitle.textContent = q.isTrue
+          ? "🎉 Tepat! Pernyataan tersebut memang BENAR."
+          : `🎉 Tepat! Pernyataan itu SALAH (itu definisi dari "${q.decoyTerm.istilah}").`;
+
+        const praise = state.quiz.streak >= 3
+          ? `Luar biasa! Jawabanmu tepat dan <strong>Streak ${state.quiz.streak}x</strong> beruntun!`
+          : `Mantap! Pemahamanmu tentang <strong>${q.term.istilah}</strong> sangat akurat!`;
+        lingguReact(praise, "jump", "wow");
+      } else {
+        state.quiz.streak = 0;
+        state.quiz.missed.push(q.term);
+        feedbackBox.classList.add("show", "wrong");
+        feedbackTitle.textContent = q.isTrue
+          ? "💡 Kurang Tepat! Pernyataan di atas sebenarnya BENAR."
+          : `💡 Kurang Tepat! Pernyataan di atas sebenarnya SALAH (itu definisi "${q.decoyTerm.istilah}").`;
+
+        lingguReact(
+          `Jangan menyerah! Yuk cermati definisi asli <strong>${q.term.istilah}</strong> di bawah ini.`,
+          "nod",
+          "smile"
+        );
+      }
+
+      feedbackDetail.innerHTML = `<strong>Definisi Asli (${escapeHTML(q.term.istilah)}):</strong> ${escapeHTML(q.term.definisi)}`;
+      feedbackExample.innerHTML = `<strong>Contoh:</strong> ${escapeHTML(q.term.contoh)}`;
+
+      updateQuizStatsUI();
+
+      const nextBtn = document.getElementById("quizNextBtn");
+      nextBtn.addEventListener("click", advanceQuizQuestion);
+      nextBtn.focus();
+    }
+
+    function advanceQuizQuestion() {
+      if (state.quiz.currentIndex + 1 < state.quiz.questions.length) {
+        state.quiz.currentIndex += 1;
+        state.quiz.answered = false;
+        renderQuizQuestion();
+      } else {
+        state.quiz.finished = true;
+        renderQuizQuestion();
+      }
+    }
+
+    function renderQuizSummary() {
+      const total = state.quiz.questions.length;
+      const accuracy = Math.round((state.quiz.score / total) * 100);
+
+      let predicate = "Terus Berlatih!";
+      if (accuracy === 100) predicate = "Sempurna! Pakar Linguistik Sejati!";
+      else if (accuracy >= 80) predicate = "Hebat Sekali! Penguasaan Sangat Baik!";
+      else if (accuracy >= 60) predicate = "Bagus! Pemahaman Dasar Sudah Kuat!";
+
+      lingguReact(
+        `Ronde selesai! Skor akhirmu <strong>${state.quiz.score}/${total} (${accuracy}%)</strong> dengan streak terbaik <strong>${state.quiz.bestStreak}</strong>!`,
+        "jump",
+        "wow"
+      );
+
+      let missedSectionHTML = "";
+      if (state.quiz.missed.length > 0) {
+        const itemsHTML = state.quiz.missed.map(item => `
+          <div class="missed-item">
+            <div class="missed-item-head">
+              <span>${escapeHTML(item.istilah)} <small style="font-family: var(--font-mono); font-weight: 700;">${escapeHTML(item.pelafalan)}</small></span>
+              <span class="card-branch">${escapeHTML(item.kategori)}</span>
+            </div>
+            <p style="font-size: 0.88rem;">${escapeHTML(item.definisi)}</p>
+          </div>
+        `).join("");
+
+        missedSectionHTML = `
+          <div>
+            <div class="modal-label" style="margin-bottom: 8px;">Istilah untuk Dipelajari Kembali (${state.quiz.missed.length}):</div>
+            <div class="missed-list">${itemsHTML}</div>
+          </div>
+        `;
+      } else {
+        missedSectionHTML = `
+          <div class="modal-example" style="margin-bottom: 0; text-align: center;">
+            🌟 Tidak ada kesalahan satu pun pada ronde ini! Semua istilah berhasil dijawab tepat.
+          </div>
+        `;
+      }
+
+      el.quizActiveArea.innerHTML = `
+        <div class="quiz-summary-card">
+          <div class="summary-hero">
+            <span class="wotd-badge">Hasil Akhir Ronde</span>
+            <div class="summary-score-big">${state.quiz.score} / ${total} (${accuracy}%)</div>
+            <p style="font-weight: 800;">${predicate}</p>
+            <p style="font-size: 0.86rem; font-weight: 700; margin-top: 4px;">Rekor Streak Terbaik: 🔥 ${state.quiz.bestStreak} beruntun</p>
+          </div>
+
+          ${missedSectionHTML}
+
+          <div class="modal-footer-btns">
+            <button type="button" class="btn" id="summaryPlayAgainBtn">🎲 Main Lagi</button>
+            <button type="button" class="btn btn--white" id="summaryBackDictBtn">📖 Kembali ke Kamus</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("summaryPlayAgainBtn").addEventListener("click", startNewQuizRound);
+      document.getElementById("summaryBackDictBtn").addEventListener("click", () => switchMode("dict"));
+    }
+
+    function openRandomTerm() {
+      let idx = Math.floor(Math.random() * LINGUISTIC_TERMS.length);
+      if (state.activeTerm && LINGUISTIC_TERMS[idx].id === state.activeTerm.id) {
+        idx = (idx + 1) % LINGUISTIC_TERMS.length;
+      }
+      openModal(LINGUISTIC_TERMS[idx]);
+    }
+
+    function copyCurrentDefinition() {
+      if (!state.activeTerm) return;
+      const t = state.activeTerm;
+      const payload = `${t.istilah} ${t.pelafalan} [${t.kategori}]\nDefinisi: ${t.definisi}\nContoh: ${t.contoh}\n— LINGUISTICK`;
+
+      const area = document.createElement("textarea");
+      area.value = payload;
+      area.style.position = "fixed";
+      area.style.left = "-9999px";
+      document.body.appendChild(area);
+      area.select();
+
+      try {
+        document.execCommand("copy");
+        el.modalCopyText.textContent = "✅ Tersalin!";
+        lingguReact(`Definisi <strong>${t.istilah}</strong> berhasil disalin ke papan klip!`, "nod");
+      } catch (err) {
+        el.modalCopyText.textContent = "Gagal menyalin";
+      } finally {
+        document.body.removeChild(area);
+        setTimeout(() => {
+          el.modalCopyText.textContent = "📋 Salin Definisi";
+        }, 1800);
+      }
+    }
+
+    // =========================================================================
+    // EVENT BINDINGS & INIT
+    // =========================================================================
+    let searchDebounce = null;
+
+    el.searchInput.addEventListener("input", (e) => {
+      state.search = e.target.value;
+      el.searchClearBtn.classList.toggle("show", state.search.length > 0);
+      renderTermsGrid();
+
+      clearTimeout(searchDebounce);
+      searchDebounce = setTimeout(() => {
+        const count = getFilteredTerms().length;
+        const q = state.search.trim();
+        if (!q) {
+          lingguReact("Pencarian kosong. Menampilkan semua istilah!", "nod");
+        } else if (count > 0) {
+          lingguReact(`Ditemukan <strong>${count}</strong> istilah untuk "${escapeHTML(q)}"!`, "nod");
+        } else {
+          lingguReact(`Belum ada istilah untuk "${escapeHTML(q)}". Coba kata kunci lain!`, "nod", "wow");
+        }
+      }, 250);
+    });
+
+    el.searchClearBtn.addEventListener("click", () => {
+      state.search = "";
+      el.searchInput.value = "";
+      el.searchClearBtn.classList.remove("show");
+      renderTermsGrid();
+      el.searchInput.focus();
+      lingguReact("Kolom pencarian dibersihkan!", "nod");
+    });
+
+    el.wotdOpenBtn.addEventListener("click", () => openModal(LINGUISTIC_TERMS[state.wotdIndex]));
+    el.wotdCycleBtn.addEventListener("click", () => {
+      state.wotdIndex = (state.wotdIndex + 1) % LINGUISTIC_TERMS.length;
+      renderWordOfTheDay();
+      lingguReact(`Kata Hari Ini diganti ke <strong>${LINGUISTIC_TERMS[state.wotdIndex].istilah}</strong>!`, "jump");
+    });
+
+    el.headerSurpriseBtn.addEventListener("click", openRandomTerm);
+    el.modalRandomBtn.addEventListener("click", openRandomTerm);
+    el.modalCopyBtn.addEventListener("click", copyCurrentDefinition);
+
+    el.lingguMascotBtn.addEventListener("click", () => {
+      const tip = LINGGU_TIPS[state.tipCounter % LINGGU_TIPS.length];
+      state.tipCounter++;
+      lingguReact(tip, "jump", "smile");
+    });
+
+    el.modalCloseBtn.addEventListener("click", closeModal);
+    el.modalOverlay.addEventListener("click", (e) => {
+      if (e.target === el.modalOverlay) closeModal();
+    });
+
+    el.tabDictBtn.addEventListener("click", () => switchMode("dict"));
+    el.tabQuizBtn.addEventListener("click", () => switchMode("quiz"));
+    el.quizRestartBtn.addEventListener("click", startNewQuizRound);
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && el.modalOverlay.classList.contains("open")) {
+        closeModal();
+        return;
+      }
+
+      // Keyboard shortcuts in Quiz Mode (ignore when typing in input or modal is open)
+      if (
+        state.mode === "quiz" &&
+        !el.modalOverlay.classList.contains("open") &&
+        document.activeElement.tagName !== "INPUT"
+      ) {
+        if (!state.quiz.answered && !state.quiz.finished) {
+          if (e.key === "ArrowLeft" || e.key.toLowerCase() === "b") {
+            e.preventDefault();
+            handleQuizAnswer(true);
+          } else if (e.key === "ArrowRight" || e.key.toLowerCase() === "s") {
+            e.preventDefault();
+            handleQuizAnswer(false);
+          }
+        } else if (state.quiz.answered && !state.quiz.finished && e.key === "Enter") {
+          e.preventDefault();
+          advanceQuizQuestion();
+        }
+      }
+    });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      initWordOfTheDay();
+      renderCategoryPills();
+      renderAlphabetStrip();
+      renderTermsGrid();
+      renderQuizCategoryPills();
+    });
+  </script>
+</body>
+</html>
